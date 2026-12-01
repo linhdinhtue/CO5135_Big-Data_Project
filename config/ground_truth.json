@@ -1,0 +1,9 @@
+{
+  "k": 10,
+  "query_batch_size": 128,
+  "base_chunk_size": 32768,
+  "num_threads": 1,
+  "output_dir": "data/ground_truth/sift1m",
+  "verification_seed": 2026,
+  "verification_queries_per_subset": 12
+}

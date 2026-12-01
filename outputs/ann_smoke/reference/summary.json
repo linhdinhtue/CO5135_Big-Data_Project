@@ -1,5 +1,5 @@
 {
-  "run_id": "20261201T165348498803Z",
+  "run_id": "reference",
   "status": "passed",
   "config": {
     "subset_size": 10000,
@@ -54,12 +54,12 @@
   "parameter_policy": "fixed presets selected before evaluation; no tuning in this run",
   "timing_note": "single smoke pass without warm-up/repeats; includes candidate reranking; not final benchmark",
   "source_sha256": {
-    "src\\search\\__init__.py": "6f83d307e20aaba17fd4d89ef1e3b8985396111d805c02a0937dfb2549b6f1ac",
-    "src\\search\\common.py": "fa37e8d4837a767c90fba9e166717f4d390f89bb282f0bf766ddc5b516e644da",
-    "src\\search\\exact.py": "ebfd8175ddadf301386d0fcbfd30af5119e88fe160f26432992f3f647f484f77",
-    "src\\search\\faiss_adapters.py": "cadb4da44b6f1a41c6265391d14094dfa57b1265d320452f4c1acf21003e955c",
-    "src\\search\\lsh.py": "de87ac3366fc1c830f1782abe53e888c97e9443d2c0a58057309de1f966acc63",
-    "src\\search\\registry.py": "450b6e6b7c1b8cd720afe604f9997ece9f5e9346c188fe37ec51580768ffebc9",
+    "src/search/__init__.py": "6f83d307e20aaba17fd4d89ef1e3b8985396111d805c02a0937dfb2549b6f1ac",
+    "src/search/common.py": "fa37e8d4837a767c90fba9e166717f4d390f89bb282f0bf766ddc5b516e644da",
+    "src/search/exact.py": "ebfd8175ddadf301386d0fcbfd30af5119e88fe160f26432992f3f647f484f77",
+    "src/search/faiss_adapters.py": "cadb4da44b6f1a41c6265391d14094dfa57b1265d320452f4c1acf21003e955c",
+    "src/search/lsh.py": "de87ac3366fc1c830f1782abe53e888c97e9443d2c0a58057309de1f966acc63",
+    "src/search/registry.py": "450b6e6b7c1b8cd720afe604f9997ece9f5e9346c188fe37ec51580768ffebc9",
     "experiments/ann_smoke.py": "0bf6df8fd6e4669cf4e2695d7e43d1343f732e8be55a55d0b6d4c2de8f3cc9fe",
     "src/metrics.py": "49b9367bc8953a86efe6fb5faae8635f823083f5afc8af6bf432ce4c494b9210"
   },
@@ -96,7 +96,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -106,7 +106,7 @@
               "internal_api": "openmp",
               "num_threads": 8,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -114,7 +114,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -141,7 +141,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -151,7 +151,7 @@
               "internal_api": "openmp",
               "num_threads": 8,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -159,7 +159,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -243,7 +243,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -253,7 +253,7 @@
               "internal_api": "openmp",
               "num_threads": 8,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -261,7 +261,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -294,7 +294,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -304,7 +304,7 @@
               "internal_api": "openmp",
               "num_threads": 8,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -312,7 +312,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -382,7 +382,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -392,7 +392,7 @@
               "internal_api": "openmp",
               "num_threads": 1,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -400,7 +400,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -437,7 +437,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -447,7 +447,7 @@
               "internal_api": "openmp",
               "num_threads": 1,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -455,7 +455,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -530,7 +530,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -540,7 +540,7 @@
               "internal_api": "openmp",
               "num_threads": 1,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -548,7 +548,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -584,7 +584,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libscipy_openblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\numpy.libs\\libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
+              "filepath": ".venv/Lib/site-packages/numpy.libs/libscipy_openblas64_-13e2df515630b4a41f92893938845698.dll",
               "version": "0.3.29",
               "threading_layer": "pthreads",
               "architecture": "Haswell"
@@ -594,7 +594,7 @@
               "internal_api": "openmp",
               "num_threads": 1,
               "prefix": "vcomp",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/vcomp140-55aba23cdcd6484fbb06f4155b8ca75a.dll",
               "version": null
             },
             {
@@ -602,7 +602,7 @@
               "internal_api": "openblas",
               "num_threads": 1,
               "prefix": "libopenblas",
-              "filepath": "D:\\OneDrive\\B_Master\\BKU_Master\\261_CO5135_Big Data_Thoai Nam_Le Thanh Van\\CO5135_Big-Data_Project\\.venv\\Lib\\site-packages\\faiss_cpu.libs\\libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
+              "filepath": ".venv/Lib/site-packages/faiss_cpu.libs/libopenblas-e824cf9fc22e5949807ce995a32e413a.dll",
               "version": "0.3.30",
               "threading_layer": "pthreads",
               "architecture": "Haswell"

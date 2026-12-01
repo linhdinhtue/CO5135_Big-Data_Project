@@ -13,7 +13,9 @@ from urllib.request import Request, urlopen
 import h5py
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+from src.paths import ROOT, portable, resolve_path, protect_console
+
+protect_console()
 SCHEMA_VERSION = 1
 
 
@@ -29,7 +31,7 @@ def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    payload = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+    payload = json.dumps(portable(value), indent=2, ensure_ascii=False) + "\n"
     # Windows/OneDrive or antivirus may briefly hold the destination open.
     # Keep atomic replacement, and never delete the last valid checkpoint.
     for attempt in range(10):
@@ -62,7 +64,7 @@ def load_config(path):
 
 def resolve(path):
     """Configuration paths are relative to the repository, not the current directory."""
-    return ROOT / path
+    return resolve_path(path)
 
 
 def validate(path, config):

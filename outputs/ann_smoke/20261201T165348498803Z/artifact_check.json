@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "artifacts": {
+    "exact_tuning.npz": true,
+    "exact_evaluation.npz": true,
+    "lsh_tuning.npz": true,
+    "lsh_evaluation.npz": true,
+    "hnsw_tuning.npz": true,
+    "hnsw_evaluation.npz": true,
+    "ivf_training_ids.npz": true,
+    "ivf_tuning.npz": true,
+    "ivf_evaluation.npz": true
+  },
+  "source_hashes_match": true
+}

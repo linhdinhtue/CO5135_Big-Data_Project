@@ -1,0 +1,15 @@
+{
+  "subset_size": 10000,
+  "k": 10,
+  "splits": ["tuning", "evaluation"],
+  "query_batch_size": 128,
+  "num_threads": 1,
+  "seed": 42,
+  "output_dir": "outputs/ann_smoke",
+  "methods": {
+    "exact": {"base_chunk_size": 32768},
+    "lsh": {"num_tables": 24, "hashes_per_table": 4, "bucket_width": 250.0},
+    "hnsw": {"M": 16, "ef_construction": 100, "ef_search": 64, "rerank_candidates": 64},
+    "ivf": {"nlist": 100, "nprobe": 10, "train_size": 10000, "train_iterations": 20, "rerank_candidates": 64}
+  }
+}

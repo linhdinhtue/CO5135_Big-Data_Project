@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import platform
 import sys
+import time
 from urllib.request import Request, urlopen
 
 import h5py
@@ -28,8 +29,18 @@ def write_json(path, value):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(path.suffix + ".tmp")
-    temporary.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    temporary.replace(path)
+    payload = json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+    # Windows/OneDrive or antivirus may briefly hold the destination open.
+    # Keep atomic replacement, and never delete the last valid checkpoint.
+    for attempt in range(10):
+        try:
+            temporary.write_text(payload, encoding="utf-8")
+            temporary.replace(path)
+            return
+        except PermissionError:
+            if attempt == 9:
+                raise
+            time.sleep(min(0.05 * 2**attempt, 1.0))
 
 
 def load_config(path):

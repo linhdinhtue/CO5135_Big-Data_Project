@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "cache_checksum_verified": true,
+  "checks": [
+    {
+      "subset_size": 10000,
+      "split": "tuning",
+      "query_count": 1000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 10000,
+      "split": "evaluation",
+      "query_count": 9000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 100000,
+      "split": "tuning",
+      "query_count": 1000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 100000,
+      "split": "evaluation",
+      "query_count": 9000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 500000,
+      "split": "tuning",
+      "query_count": 1000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 500000,
+      "split": "evaluation",
+      "query_count": 9000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 1000000,
+      "split": "tuning",
+      "query_count": 1000,
+      "status": "passed"
+    },
+    {
+      "subset_size": 1000000,
+      "split": "evaluation",
+      "query_count": 9000,
+      "status": "passed"
+    }
+  ]
+}

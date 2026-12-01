@@ -1,0 +1,33 @@
+{
+  "subset_sizes": [10000, 100000, 500000, 1000000],
+  "k": 10,
+  "targets": [0.9, 0.95],
+  "seed": 42,
+  "sample_seed": 20261202,
+  "num_threads": 1,
+  "query_batch_size": 128,
+  "pilot_queries": 1000,
+  "tuning_queries": 256,
+  "evaluation_queries": 256,
+  "single_latency_queries": 16,
+  "repeats": 3,
+  "warmup_queries": 16,
+  "output_dir": "outputs/benchmark_m3",
+  "lsh_pilot_grid": [
+    {"num_tables": 24, "hashes_per_table": 4, "bucket_width": 250.0},
+    {"num_tables": 16, "hashes_per_table": 2, "bucket_width": 400.0},
+    {"num_tables": 24, "hashes_per_table": 2, "bucket_width": 500.0},
+    {"num_tables": 24, "hashes_per_table": 3, "bucket_width": 700.0},
+    {"num_tables": 32, "hashes_per_table": 3, "bucket_width": 900.0},
+    {"num_tables": 16, "hashes_per_table": 2, "bucket_width": 1000.0},
+    {"num_tables": 24, "hashes_per_table": 4, "bucket_width": 400.0},
+    {"num_tables": 24, "hashes_per_table": 4, "bucket_width": 450.0},
+    {"num_tables": 32, "hashes_per_table": 4, "bucket_width": 450.0},
+    {"num_tables": 32, "hashes_per_table": 5, "bucket_width": 500.0},
+    {"num_tables": 32, "hashes_per_table": 4, "bucket_width": 500.0},
+    {"num_tables": 48, "hashes_per_table": 4, "bucket_width": 450.0},
+    {"num_tables": 64, "hashes_per_table": 5, "bucket_width": 500.0}
+  ],
+  "hnsw_ef_search_grid": [16, 32, 64, 128, 256],
+  "ivf_nprobe_grid": [4, 16, 64, 128]
+}

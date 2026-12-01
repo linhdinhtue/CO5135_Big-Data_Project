@@ -21,7 +21,7 @@ def main():
     output = ROOT / config["output_dir"] / "lsh_pilot.json"
     report = {"stage": "pilot", "split": "tuning", "subset_size": 10000,
               "query_ids": data["query_ids"][order].tolist(), "config": config, "trials": [],
-              "source_sha256": {str(p.relative_to(ROOT)): sha256(p) for p in (ROOT / "src/search").glob("*.py")}}
+              "source_sha256": {p.relative_to(ROOT).as_posix(): sha256(p) for p in (ROOT / "src/search").glob("*.py")}}
     if output.exists():
         previous = json.loads(output.read_text())
         if previous["source_sha256"] != report["source_sha256"] or previous["query_ids"] != report["query_ids"]:

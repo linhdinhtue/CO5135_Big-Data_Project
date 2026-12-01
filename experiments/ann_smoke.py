@@ -15,9 +15,10 @@ from src.data.ground_truth import read_settings, load_ground_truth
 from src.metrics import recall_at_k
 from src.search.common import SearchIndex, validate_search_result
 from src.search.registry import create_index
+from src.paths import create_run_directory
 
 
-def run(config_path, data_config_path, truth_config_path):
+def run(config_path, data_config_path, truth_config_path, run_name=None):
     config = json.loads(Path(config_path).read_text(encoding="utf-8"))
     if config["subset_size"] != 10000:
         raise ValueError("This smoke runner is intentionally limited to subset 10K")
@@ -33,10 +34,9 @@ def run(config_path, data_config_path, truth_config_path):
     for split in config["splits"]:
         np.testing.assert_array_equal(datasets[split]["query_ids"], truths[split]["query_ids"])
     data = datasets["tuning"]
-    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-    folder = resolve(config["output_dir"]) / run_id
-    folder.mkdir(parents=True)
-    summary = {"run_id": run_id, "status": "running", "config": config,
+    folder = create_run_directory(resolve(config["output_dir"]), run_name)
+    run_id = folder.name
+    summary = {"run_id": run_id, "created_at_utc": datetime.now(timezone.utc).isoformat(), "status": "running", "config": config,
                "prepared_fingerprint": prepared_manifest["fingerprint"], "ground_truth_config": settings,
                "numpy": np.__version__, "faiss": faiss.__version__, "python": platform.python_version(),
                "platform": platform.platform(), "processor": platform.processor(),
@@ -107,8 +107,9 @@ def main():
     parser.add_argument("--config", type=Path, default=ROOT / "config/ann_smoke_10k.json")
     parser.add_argument("--data-config", type=Path, default=ROOT / "config/sift1m.json")
     parser.add_argument("--truth-config", type=Path, default=ROOT / "config/ground_truth.json")
+    parser.add_argument("--run-name", help="Readable name; default run-001, run-002, ...")
     args = parser.parse_args()
-    run(args.config, args.data_config, args.truth_config)
+    run(args.config, args.data_config, args.truth_config, args.run_name)
 
 
 if __name__ == "__main__":

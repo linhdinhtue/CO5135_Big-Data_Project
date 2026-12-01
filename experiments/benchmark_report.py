@@ -10,10 +10,11 @@ from src.data.sift1m import ROOT, load_config, prepare, load_subset, sha256, wri
 from src.data.ground_truth import load_ground_truth, read_settings
 from src.metrics import recall_at_k
 from src.search.common import validate_search_result
+from src.paths import resolve_path
 
 
 def audit_and_report(folder):
-    folder = Path(folder)
+    folder = resolve_path(folder).resolve()
     manifest = json.loads((folder / "manifest.json").read_text())
     selection = json.loads((folder / "selection.json").read_text())
     summary = json.loads((folder / "summary.json").read_text())
@@ -21,8 +22,9 @@ def audit_and_report(folder):
         raise ValueError("Incomplete run")
     assert summary["manifest_sha256"] == sha256(folder / "manifest.json")
     assert summary["selection_sha256"] == sha256(folder / "selection.json")
+    source_root = folder / "source_snapshot" if manifest.get("source_snapshot") == "source_snapshot" else ROOT
     for name, digest in manifest["source_sha256"].items():
-        assert sha256(ROOT / name) == digest, name
+        assert sha256(source_root / name) == digest, name
     tuning_ids = set(manifest["samples"]["tuning"]["original_query_ids"])
     evaluation_ids = set(manifest["samples"]["evaluation"]["original_query_ids"])
     assert not tuning_ids & evaluation_ids
@@ -105,9 +107,11 @@ def audit_and_report(folder):
             writer.writeheader()
             writer.writerows(table)
     write_json(folder / "audit.json", {"status": "passed", "query_splits_disjoint": True,
-                                        "source_hashes_match": True, "checks": audit, "target_comparisons": comparisons})
+                                        "source_hashes_match": True, "source_verification": "archived snapshot" if source_root != ROOT else "current checkout", "checks": audit, "target_comparisons": comparisons})
     lines = ["# M3: Tuning và benchmark SIFT1M", "", "Ngày cập nhật: 02/12/2026.", "",
              f"Run: `{folder.name}`. Audit raw results/checksum/recall: **đạt**.", "",
+             f"Máy đo: {manifest['platform']}; CPU {manifest['processor']}; RAM vật lý {manifest['physical_memory_bytes'] / 2**30:.2f} GiB.",
+             f"Runtime: Python {manifest['python']}; NumPy {manifest['numpy']}; Faiss {manifest['faiss']}; psutil {manifest['psutil']}.", "",
              "## Thiết kế", "",
              "- Pilot LSH trên đủ 1.000 tuning query; tuning mỗi N trên 256 query từ tuning split.",
              "- Evaluation trên 256 query lấy cố định từ evaluation split 9.000 query, cùng IDs cho mọi N/phương pháp. Đây là benchmark lấy mẫu, không phải toàn bộ evaluation split.",
@@ -135,7 +139,7 @@ def audit_and_report(folder):
         if row["method"] == "lsh":
             params = json.loads(row["parameters"])
             lines.append(f"| {row['N']:,} | L={params['num_tables']}, K={params['hashes_per_table']}, w={params['bucket_width']} | {row['mean_candidates']:.1f} | {100 * row['candidate_fraction']:.1f}% |")
-    relative = "../../" + str(folder.relative_to(ROOT)).replace("\\", "/")
+    relative = "../../" + str(folder.relative_to(ROOT)).replace("\\", "/") if folder.name == "reference" else "."
     lines += ["", "## Bằng chứng và hạn chế", "",
               f"- [Metrics CSV]({relative}/metrics.csv), [so sánh ngưỡng]({relative}/target_comparisons.csv), [audit]({relative}/audit.json).",
               f"- [Manifest]({relative}/manifest.json), [cấu hình chốt]({relative}/selection.json), [raw summary]({relative}/summary.json).",
@@ -146,7 +150,7 @@ def audit_and_report(folder):
               "- Strict ID recall dùng ground truth canonical; lựa chọn đồng hạng khác vẫn có thể bị tính miss. Không sửa ground truth hoặc chọn tham số từ evaluation để tăng điểm.",
               "- Bundle index được serialize để đo bytes rồi xóa scratch; bao gồm state cần rerank, không phải compressed native index thuần. Chưa benchmark load-time index.",
               "", "M3 đã có số liệu cho cả bốn mức N; M4 còn biểu đồ, phân tích sâu và final report.", ""]
-    report_path = ROOT / "reports/mini-project/M3_BENCHMARK.md"
+    report_path = ROOT / "reports/mini-project/M3_BENCHMARK.md" if folder.name == "reference" else folder / "report.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines), encoding="utf-8")
     print(f"Audit passed: {len(rows)} evaluation configurations; report {report_path}", flush=True)
@@ -155,5 +159,5 @@ def audit_and_report(folder):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("run_directory", type=Path)
+    parser.add_argument("run_directory", type=Path, nargs="?", default=Path("outputs/benchmark_m3/reference"))
     audit_and_report(parser.parse_args().run_directory)

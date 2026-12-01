@@ -14,6 +14,7 @@ import numpy as np
 import psutil
 
 from src.data.sift1m import ROOT, load_subset, write_json, sha256
+from src.paths import resolve_path
 from src.data.ground_truth import load_ground_truth
 from src.metrics import recall_at_k
 from src.search.registry import create_index
@@ -97,14 +98,15 @@ def run_job(job_path):
         if sha256(ROOT / name) != expected:
             raise ValueError(f"Source changed after job freeze: {name}")
     if job["stage"] == "evaluation":
-        if sha256(Path(job["selection_path"])) != job["selection_sha256"]:
+        if sha256(resolve_path(job["selection_path"])) != job["selection_sha256"]:
             raise ValueError("Frozen selection changed")
     output = job_path.parent
     sampler = MemorySampler()
     sampler.start()
     split = "tuning" if job["stage"] == "tuning" else "evaluation"
-    data = load_subset(job["prepared"], job["size"], split)
-    truth = load_ground_truth(job["prepared"], job["size"], job["truth_settings"], split)
+    prepared = resolve_path(job["prepared"])
+    data = load_subset(prepared, job["size"], split)
+    truth = load_ground_truth(prepared, job["size"], job["truth_settings"], split)
     queries, expected, query_ids = select_sample(data, truth, job["sample_positions"])
     report = {"status": "running", "stage": job["stage"], "method": job["method"], "size": job["size"],
               "split": split, "query_ids": query_ids.tolist(), "job_sha256": sha256(job_path), "trials": []}

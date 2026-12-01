@@ -14,6 +14,7 @@ import psutil
 
 from src.data.sift1m import ROOT, load_config, prepare, resolve, sha256, write_json
 from src.data.ground_truth import read_settings
+from src.paths import portable, create_run_directory
 
 
 def canonical(params):
@@ -41,6 +42,7 @@ def distinct_parameters(selected):
 
 
 def run_worker(directory, job):
+    job = portable(job)
     directory.mkdir(parents=True, exist_ok=True)
     job_path = directory / "job.json"
     result_path = directory / "result.json"
@@ -75,21 +77,23 @@ def run_worker(directory, job):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--resume", type=Path)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resume", type=Path)
+    mode.add_argument("--run-name", help="Readable name for a new run; default run-001, run-002, ...")
     args = parser.parse_args()
     config = json.loads((ROOT / "config/benchmark_m3.json").read_text())
     data_config = load_config(ROOT / "config/sift1m.json")
     prepared = prepare(data_config)
     source_paths = list((ROOT / "src/search").glob("*.py")) + [ROOT / "src/metrics.py", ROOT / "experiments/benchmark_worker.py", Path(__file__)]
-    sources = {str(p.relative_to(ROOT)): sha256(p) for p in source_paths}
+    source_paths += [ROOT / "src/paths.py", ROOT / "src/data/sift1m.py"]
+    sources = {p.relative_to(ROOT).as_posix(): sha256(p) for p in source_paths}
     if args.resume:
-        folder = args.resume.resolve()
+        folder = resolve(args.resume)
         manifest = json.loads((folder / "manifest.json").read_text())
         if manifest["config"] != config or manifest["source_sha256"] != sources:
             raise ValueError("Config/source changed: cannot mix results in an existing run")
     else:
-        folder = resolve(config["output_dir"]) / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
-        folder.mkdir(parents=True)
+        folder = create_run_directory(resolve(config["output_dir"]), args.run_name)
         samples = {}
         for offset, split in enumerate(("tuning", "evaluation")):
             ids = np.load(prepared / f"{split}_query_ids.npy")

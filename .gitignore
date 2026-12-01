@@ -4,6 +4,9 @@ note.txt
 # Local downloads and independent reruns; historical tracked artifacts stay tracked.
 /data/raw/
 /data/processed/
+/data/ground_truth/
+/outputs/ann_smoke/**/*.npz
+/outputs/benchmark_m3/**/*.npz
 /tmp/
 /results/reproductions/
 

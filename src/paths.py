@@ -54,7 +54,12 @@ def portable(value):
     if isinstance(value, (list, tuple)):
         return [portable(item) for item in value]
     if isinstance(value, (str, Path)):
-        return portable_text(str(value))
+        text = portable_text(str(value))
+        if text == "${PROJECT_ROOT}":
+            return "."
+        if text.startswith(("${PROJECT_ROOT}/", "${PROJECT_ROOT}\\")):
+            return text[len("${PROJECT_ROOT}") + 1:].replace("\\", "/")
+        return text
     return value
 
 
@@ -69,6 +74,26 @@ def resolve_path(value):
         return os.environ[key]
     text = re.sub(r"\$\{([A-Z][A-Z0-9_]*)\}", expand, text)
     return ROOT / Path(text.replace("\\", "/")).expanduser()
+
+
+def create_run_directory(parent, name=None):
+    """Readable run names; atomically reserve a new folder without overwriting."""
+    parent = Path(parent)
+    parent.mkdir(parents=True, exist_ok=True)
+    if name is not None:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,79}", name):
+            raise ValueError("Run name must contain only letters, digits, '-' or '_'")
+        folder = parent / name
+        folder.mkdir()
+        return folder
+    for number in range(1, 100000):
+        folder = parent / f"run-{number:03d}"
+        try:
+            folder.mkdir()
+            return folder
+        except FileExistsError:
+            continue
+    raise RuntimeError("No available run directory")
 
 
 class PortableStream:

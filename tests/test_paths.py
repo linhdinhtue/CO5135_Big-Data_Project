@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from src.paths import ROOT, PortableStream, load_env, portable, portable_text, resolve_path
+from src.paths import ROOT, PortableStream, load_env, portable, portable_text, resolve_path, create_run_directory
 from src.data.sift1m import write_json
 
 
@@ -14,7 +14,7 @@ class PathsTest(unittest.TestCase):
         path = ROOT / "data" / "a file.npy"
         encoded = portable(str(path))
         self.assertNotIn(str(ROOT), encoded)
-        self.assertIn("${PROJECT_ROOT}", encoded)
+        self.assertEqual(encoded, "data/a file.npy")
         self.assertEqual(resolve_path(encoded), path)
         self.assertEqual(resolve_path("data/a file.npy"), path)
         with tempfile.TemporaryDirectory() as temp:
@@ -40,6 +40,17 @@ class PathsTest(unittest.TestCase):
     def test_missing_variable_is_not_silently_resolved(self):
         with self.assertRaisesRegex(ValueError, "Missing path variable"):
             resolve_path("${UNCONFIGURED_TEST_ROOT}/data")
+
+    def test_readable_runs_never_overwrite_or_escape(self):
+        with tempfile.TemporaryDirectory() as temp:
+            self.assertEqual(create_run_directory(temp).name, "run-001")
+            self.assertEqual(create_run_directory(temp).name, "run-002")
+            self.assertEqual(create_run_directory(temp, "reproduce-01").name, "reproduce-01")
+            with self.assertRaises(FileExistsError):
+                create_run_directory(temp, "reproduce-01")
+            for name in ("../outside", "a/b", "", ".."):
+                with self.assertRaises(ValueError):
+                    create_run_directory(temp, name)
 
 
 if __name__ == "__main__":

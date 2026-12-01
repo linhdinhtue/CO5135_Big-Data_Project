@@ -1,0 +1,6 @@
+# Data pipeline, ANN and benchmark; CPython 3.10 on Windows.
+numpy==2.2.6
+h5py==3.14.0
+threadpoolctl==3.6.0
+faiss-cpu==1.13.2
+psutil==7.0.0

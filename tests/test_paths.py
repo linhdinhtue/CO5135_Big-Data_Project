@@ -17,6 +17,8 @@ class PathsTest(unittest.TestCase):
         self.assertEqual(encoded, "data/a file.npy")
         self.assertEqual(resolve_path(encoded), path)
         self.assertEqual(resolve_path("data/a file.npy"), path)
+        self.assertEqual(portable({"src\\paths.py": "outputs\\reference\\summary.json"}),
+                         {"src/paths.py": "outputs/reference/summary.json"})
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "metadata.json"
             write_json(output, {"nested": [{"path": str(path)}]})

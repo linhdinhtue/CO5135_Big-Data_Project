@@ -50,7 +50,7 @@ def portable_text(value):
 
 def portable(value):
     if isinstance(value, dict):
-        return {key: portable(item) for key, item in value.items()}
+        return {portable(key): portable(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [portable(item) for item in value]
     if isinstance(value, (str, Path)):
@@ -59,6 +59,8 @@ def portable(value):
             return "."
         if text.startswith(("${PROJECT_ROOT}/", "${PROJECT_ROOT}\\")):
             return text[len("${PROJECT_ROOT}") + 1:].replace("\\", "/")
+        if text.startswith(tuple(name + "\\" for name in ("data", "outputs", "src", "experiments", "config", "reports", "docs", "tests", ".venv"))):
+            return text.replace("\\", "/")
         return text
     return value
 

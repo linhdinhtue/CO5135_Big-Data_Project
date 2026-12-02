@@ -5,7 +5,7 @@ from src.paths import ROOT, portable_text
 def main():
     directories = ("src", "experiments", "tests", "config", "docs", "reports", "outputs", "data")
     paths = [path for name in directories for path in (ROOT / name).rglob("*")
-             if path.is_file() and path.suffix in {".py", ".json", ".log", ".txt", ".md", ".csv", ".yaml", ".yml"}]
+             if path.is_file() and path.suffix in {".py", ".json", ".log", ".txt", ".md", ".csv", ".yaml", ".yml", ".tex", ".bib"}]
     paths.extend(ROOT / name for name in ("README.md", ".env.example", "requirement.txt"))
     leaks = []
     for path in paths:

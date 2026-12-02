@@ -149,7 +149,7 @@ def audit_and_report(folder):
               "- LSH Python dict/set và exact float64 so với Faiss native float32 + rerank có chi phí implementation khác nhau; kết luận chỉ áp dụng các adapter/config/máy đo này.",
               "- Strict ID recall dùng ground truth canonical; lựa chọn đồng hạng khác vẫn có thể bị tính miss. Không sửa ground truth hoặc chọn tham số từ evaluation để tăng điểm.",
               "- Bundle index được serialize để đo bytes rồi xóa scratch; bao gồm state cần rerank, không phải compressed native index thuần. Chưa benchmark load-time index.",
-              "", "M3 đã có số liệu cho cả bốn mức N; M4 còn biểu đồ, phân tích sâu và final report.", ""]
+              "", "M3 đã có số liệu cho cả bốn mức N. Biểu đồ và final report M4: xem [source LaTeX](latex/main.tex), [PDF](final_report.pdf) và `docs/M4_REPORT_DEMO.md`.", ""]
     report_path = ROOT / "reports/mini-project/M3_BENCHMARK.md" if folder.name == "reference" else folder / "report.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines), encoding="utf-8")

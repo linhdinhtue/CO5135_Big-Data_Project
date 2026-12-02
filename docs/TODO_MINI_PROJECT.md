@@ -95,6 +95,10 @@ Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không ch
 
 ### M5 — Slide, video, đóng gói và nộp (04–05/12)
 
+Đã có [outline và kịch bản để review](SLIDE_OUTLINE_SCRIPT_REVIEW.md): 12 slide chính,
+14 phút, 3 slide dự phòng; phân vai và demo là đề xuất. Chờ review trước khi
+thiết kế slide, chưa đánh dấu bản nháp kịch bản là bản đã chốt.
+
 - [ ] Làm slide final từ kết quả thật; không dùng nguyên proposal làm báo cáo final.
 - [ ] Soạn kịch bản 10–15 phút: bài toán/dữ liệu 2 phút; phương pháp/pipeline 2 phút; setup 2 phút; kết quả/demo 4–6 phút; kết luận 1–2 phút.
 - [ ] Thu video riêng cho mini-project, có tiếng và slide đọc được; cả hai thành viên thống nhất nội dung trình bày.

@@ -85,13 +85,13 @@ Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không ch
 
 ### M4 — Phân tích, report và demo (01–03/12)
 
-- [ ] Vẽ Recall–QPS, latency theo N, build time theo N, memory/index size theo N; mọi trục có đơn vị.
-- [ ] Tính speedup so với exact trong cùng điều kiện; không so các cấu hình khác recall mà không giải thích.
-- [ ] Viết kết luận theo số liệu: phương pháp phù hợp khi ưu tiên recall, tốc độ hoặc tài nguyên; không giả định trước phương pháp thắng.
-- [ ] Nêu giới hạn: một dataset, cố định dimension, phần cứng, tuning budget, chi phí build và workload tĩnh.
-- [ ] Viết report: bài toán → dữ liệu → phương pháp → thiết kế thực nghiệm → kết quả → thảo luận → hạn chế → tài liệu tham khảo.
-- [ ] Viết hướng dẫn cài đặt, tải dữ liệu, chạy smoke test, chạy benchmark và tái tạo biểu đồ.
-- [ ] Chuẩn bị demo ngắn dùng dữ liệu nhỏ/cache; không phụ thuộc chạy full benchmark trong lúc quay.
+- [x] Vẽ Recall–QPS, latency theo N, build time theo N, memory/index size theo N; mọi trục có đơn vị. PGFPlots gồm 3 hình tổng hợp, 12 ô đồ thị.
+- [x] Tính speedup so với exact trong cùng điều kiện; cấu hình scaling chọn cho ngưỡng 0,95, nêu recall thực tế và trường hợp hụt ngưỡng 0,90.
+- [x] Viết kết luận theo số liệu: phương pháp phù hợp khi ưu tiên recall, tốc độ hoặc tài nguyên; không giả định trước phương pháp thắng.
+- [x] Nêu giới hạn: một dataset, cố định dimension, phần cứng, tuning budget, chi phí build và workload tĩnh.
+- [x] Viết report LaTeX: bài toán → dữ liệu → phương pháp → thiết kế thực nghiệm → kết quả → thảo luận → hạn chế → tài liệu tham khảo; PDF 9 trang đã kiểm tra.
+- [x] Viết hướng dẫn cài đặt, tải dữ liệu, chạy smoke test, chạy benchmark và tái tạo biểu đồ.
+- [x] Chuẩn bị demo ngắn dùng cache; đã chạy 10K/1M, gắn nhãn replay kết quả đã ghi, không trình bày như live timing.
 
 ### M5 — Slide, video, đóng gói và nộp (04–05/12)
 
@@ -186,3 +186,12 @@ Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạ
 - Run mới dùng `run-001`, `run-002`, ... hoặc `--run-name reproduce-01`; không ghi đè thư mục có sẵn. Thời gian UTC chỉ còn là metadata.
 - JSON dùng path tương đối với dấu `/`; `.env` mặc định `PROJECT_ROOT=.`. Audit không cần nhập run ID: `python -m experiments.benchmark_report`.
 - 36 tests đạt, audit 22 cấu hình tại đường dẫn mới đạt. Có [hướng dẫn tái lập](REPRODUCIBILITY.md) và lệnh export raw results để chia sẻ cả NPZ đang gitignore.
+
+## 13. M4 hoàn tất — 02/12/2026
+
+- Source [LaTeX](../reports/mini-project/latex/main.tex), [PDF final 9 trang](../reports/mini-project/final_report.pdf), [ZIP dùng cho Overleaf](../reports/mini-project/final_report_latex.zip).
+- `experiments.m4_figures` audit lại reference trước khi sinh hình/bảng; lưu checksum input, output và script trong `latex/generated/provenance.json`. Dùng PGFPlots, không cần matplotlib.
+- Phân tích trade-off, batch/single latency, RSS/bundle, chi phí build và ước lượng hoàn vốn; công bố mẫu 256 evaluation query, giới hạn tuning một lượt và build một lần.
+- 36 tests và dependency check đạt; audit 22 cấu hình đạt; demo cache 10K/1M đạt. Biên dịch Tectonic thành công, render/kiểm tra đủ 9 trang; không có overfull box hay missing glyph ở bản cuối.
+- [Hướng dẫn M4 và demo](M4_REPORT_DEMO.md), [hướng dẫn LaTeX](../reports/mini-project/latex/README.md). M5 còn slide final, quay video và đóng gói/nộp bài; chưa đánh dấu hoàn tất.
+- Đã chỉnh giọng văn báo cáo thành bài tái lập thực nghiệm các phương pháp đã công bố; mục 7.2 viết theo ngôi tác giả, phân biệt hậu kiểm nội bộ với tái lập từ bên ngoài. Không tuyên bố khớp nguyên vẹn thiết lập/số đo của bài báo gốc. PDF và ZIP LaTeX đã biên dịch, kiểm tra lại; số liệu giữ nguyên.

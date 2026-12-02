@@ -1,0 +1,348 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.15cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\usepackage{amsmath,amssymb,booktabs,array,graphicx}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Scalable Similarity Search: Exact vs ANN},pdfauthor={Dinh Truong Tue Linh; Dinh Thi Thu Thuy}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\chart}[2]{\begin{center}\input{generated/#1.tex}\end{center}\noindent{\small\textbf{#2}}\par}
+\begin{document}
+\begin{titlepage}
+\hypersetup{pageanchor=false}
+\centering
+{\large ĐẠI HỌC BÁCH KHOA TP. HỒ CHÍ MINH\par}
+\vspace{0.5cm}
+{\large CO5135 -- BIG DATA\par}
+\vspace{1.5cm}
+{\Huge\bfseries Scalable Similarity Search\par}
+\vspace{0.35cm}
+{\LARGE Exact vs. Approximate Nearest Neighbor\par}
+\vspace{0.5cm}
+{\Large Tái lập thực nghiệm trên SIFT1M\par}
+\vspace{0.8cm}
+{\large BÁO CÁO CUỐI KỲ MINI-PROJECT\par}
+\vspace{0.9cm}
+\begin{tabular}{ll}
+Đinh Trương Tuệ Linh & 2570441\\
+Đinh Thị Thu Thủy & 2570508
+\end{tabular}\par
+\vspace{1cm}
+\begin{minipage}{0.92\textwidth}
+\textbf{Tóm tắt.} Trong bài tái lập này, chúng tôi cài đặt hoặc sử dụng lại
+Exact Search, LSH, HNSW và IVF từ các phương pháp đã công bố, rồi thực hiện
+so sánh trên SIFT1M trong điều kiện của nhóm. Chúng tôi không đề xuất thuật toán
+mới và chưa tái lập nguyên vẹn thiết lập của một bài báo cụ thể. Thực nghiệm
+gồm bốn tập con từ 10.000 đến 1.000.000 vector 128 chiều, với ground truth top-10
+tính riêng. Chúng tôi chọn tham số trên tuning split, khóa trước đánh giá và
+đo ba lần trên cùng mẫu 256 query evaluation; bộ nhớ được đo trong worker riêng.
+
+Tại 1M, cấu hình chọn cho recall tối thiểu 0,95 của HNSW đạt Recall@10 = 0,96328,
+2.815,97 QPS và speedup batch 127,33 lần so với Exact. IVF đạt recall 0,99453,
+227,38 QPS, đổi lại thời gian build thấp hơn HNSW. LSH đạt recall 0,96016 nhưng
+chỉ đạt 2,25 QPS, chậm hơn Exact trong implementation này. Kết quả cho thấy cần
+xem xét đồng thời chất lượng, chế độ truy vấn, build time và tài nguyên;
+đạt recall cao không tự động đồng nghĩa với tăng tốc.
+
+\textbf{Phạm vi bằng chứng.} Đây là kết quả của một máy CPU, một dataset và
+một mẫu query cố định; không phải benchmark toàn bộ 9.000 query evaluation,
+không phải đánh giá GPU hay hệ thống phân tán.
+\end{minipage}
+\vfill
+Ngày hoàn thiện thực nghiệm và báo cáo: 02/12/2026\par
+Run tham chiếu: \code{outputs/benchmark_m3/reference}\par
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\section{Bài toán, dữ liệu và phương pháp}
+\subsection{Mục tiêu và phạm vi tái lập}
+Với tập base $X=\{x_i\}_{i=1}^{N}\subset\mathbb{R}^{128}$ và query $q$,
+tìm 10 vector có khoảng cách Euclidean nhỏ nhất. Thực thi dùng khoảng cách
+bình phương $d^2(q,x)=\sum_{j=1}^{128}(q_j-x_j)^2$, giữ nguyên thứ tự L2.
+Chúng tôi tái hiện việc áp dụng các phương pháp đã công bố để tìm hiểu đánh đổi
+giữa recall, tốc độ, thời gian xây chỉ mục và bộ nhớ khi tăng $N$. Cơ sở của bài
+là LSH p-stable của Datar và cộng sự\cite{datar}, HNSW của Malkov và
+Yashunin\cite{hnsw}, cùng các implementation Faiss\cite{faiss}. Bộ dữ liệu được
+lấy từ ANN-Benchmarks\cite{annbench}; nhóm tự xây dựng quy trình đo trong phạm vi
+môn học, không chạy lại toàn bộ framework ANN-Benchmarks. Do thiết lập phần cứng,
+tham số và số query khác các công bố gốc, chúng tôi chỉ báo cáo kết quả tái lập
+trong thiết lập này, chưa kết luận đã khớp các số đo của tác giả gốc.
+
+\subsection{Dữ liệu và ground truth}
+SIFT1M được lấy từ bản HDF5 của ANN-Benchmarks\cite{annbench}: 1M base vector,
+10.000 query, 128 chiều, metric L2 và top-100 tham chiếu full-set. Pipeline
+kiểm tra shape, dtype, tính hữu hạn, ID và checksum; dữ liệu xử lý lưu float32.
+Các tập 10K, 100K, 500K và 1M dùng ID lồng nhau để giữ quan hệ giữa các quy mô.
+Query được tách thành 1.000 tuning và 9.000 evaluation, không giao nhau.
+
+Nhóm tính lại exact top-10 cho toàn bộ 10.000 query trên \emph{từng} tập base,
+không lấy top-k full-set rồi lọc cho subset. Tie được xử lý theo khoảng cách rồi
+original ID tăng dần. Kiểm chứng trước M3 gồm oracle direct subtraction/full sort
+trên 12 query mỗi subset và tính lại khoảng cách các neighbor trả về. So với
+ground truth công bố ở 1M, strict-ID recall bằng 0,99935; 65 query khác ID đều là
+tie tại ranh giới, không khác ranked distances. Cache canonical của nhóm là
+chuẩn đánh giá xuyên suốt báo cáo.
+
+\subsection{Các phương pháp được tái lập và cách triển khai}
+\textbf{Exact.} Vét cạn L2 bằng phép toán ma trận float64, có centering, batch
+và chunk để giới hạn workspace. Đây là baseline được vector hóa, không phải
+vòng lặp Python tính từng cặp vector. Thời gian xây state của Exact vẫn được đo.
+
+\textbf{LSH.} Chúng tôi cài đặt lại Gaussian p-stable L2\cite{datar} với
+$h_{a,b}(x)=\lfloor(a^Tx+b)/w\rfloor$, $a\sim\mathcal{N}(0,I)$,
+$b\sim U[0,w)$. Mỗi bảng ghép $K$ hash; lấy hợp candidate từ một bucket ở mỗi
+trong $L$ bảng, loại trùng rồi rerank. Không multi-probe, không giới hạn candidate,
+không exact fallback. Rerank float64 chia chunk 8.192 vector để hạn chế workspace.
+
+\textbf{HNSW.} Chúng tôi sử dụng Faiss \code{IndexHNSWFlat}, đồ thị phân cấp theo hướng tiếp
+cận HNSW\cite{hnsw}. Cố định $M=16$, $efConstruction=100$; tuning $efSearch$.
+Trả 10 candidate và rerank float64. Không nén vector bằng product quantization.
+
+\textbf{IVF.} Chúng tôi sử dụng Faiss \code{IndexIVFFlat} theo L2\cite{faiss}. Huấn luyện
+centroid chỉ từ base, chia vector vào inverted lists, tìm trong $nprobe$ lists
+được chọn. Dùng $nlist=\max(100,\lfloor\sqrt{N}\rfloor)$; rerank 32 candidate.
+IVF ở đây lưu vector đầy đủ, không phải IVF-PQ.
+
+\clearpage
+\section{Thiết kế thực nghiệm và kiểm chứng}
+\begin{center}\small
+\begin{tabular}{p{3.6cm}p{11.8cm}}\toprule
+Thành phần & Thiết lập\\\midrule
+Máy đo & Windows 10 build 19044; CPU được hệ thống ghi nhận là Intel64 Family 6 Model 142 Stepping 10; RAM 15,83 GiB.\\
+Runtime & Python 3.10.11, NumPy 2.2.6, Faiss CPU 1.13.2, threadpoolctl 3.6.0, psutil 7.0.0.\\
+Luồng & BLAS 1; Faiss OpenMP 1; worker tuần tự, process riêng.\\
+Tuning & Pilot LSH trên đủ 1.000 tuning query ở 10K; tuning từng N trên mẫu 256 tuning query.\\
+Evaluation & Cùng 256 query lấy mẫu từ split 9.000 cho mọi N và phương pháp; seed lấy mẫu 20261202, seed thuật toán 42.\\
+Đo batch & Warm-up 16 query, batch size 128; 3 repeat, báo median/std/min/max.\\
+Đo từng query & 16 query, mỗi query đo 3 lần; p50/p95 từ 48 quan sát, không phải SLA.\\
+Build và memory & Một build/worker; RSS sample 20 ms; serialize bundle thực để lấy bytes rồi xóa file tạm.\\\bottomrule
+\end{tabular}\end{center}
+
+\subsection{Tuning và khóa lựa chọn}
+LSH pilot thử 13 tổ hợp $(L,K,w)$; đưa các ứng viên chọn được sang tuning từng N.
+HNSW dùng $efSearch\in\{16,32,64,128,256\}$; IVF dùng
+$nprobe\in\{4,16,64,128\}$, cắt theo $nlist$. IVF train tối đa 100K base vector
+với 20 vòng lặp. Trong grid, chọn cấu hình có thời gian query nhỏ nhất quan sát
+được và đạt ngưỡng 0,90 hoặc 0,95. Tuning timing chỉ một lượt/candidate, nên lựa
+chọn tốc độ còn nhiễu. Mọi lựa chọn của cả bốn N được ghi vào selection trước
+khi bắt đầu evaluation; không chọn lại khi evaluation không đạt ngưỡng.
+
+\subsection{Định nghĩa chỉ số và phạm vi timer}
+Với $A_q$ là các ID trả về hợp lệ và $G_q$ là exact top-10:
+\[
+\mathrm{Recall@10}=\frac{1}{Q}\sum_q\frac{|A_q\cap G_q|}{10},\qquad
+\mathrm{QPS}=\frac{Q}{\operatorname{median}(t_1,t_2,t_3)},\qquad
+S=\frac{\operatorname{median}(t_{\mathrm{Exact}})}{\operatorname{median}(t_{\mathrm{ANN}})}.
+\]
+Thiếu neighbor vẫn chia cho 10. Timer search bao gồm candidate generation,
+native search, rerank và overhead API Python; loại load dữ liệu, build, validation,
+ghi file và tạo ground truth. Batch amortized ms/query không phải latency của
+một lời gọi query riêng. Std là population std của ba lần đo, không phải khoảng tin cậy.
+
+\subsection{Tính đúng và nguồn dữ liệu}
+Mỗi repeat kiểm tra shape, range, mapping ID, uniqueness, padding và tính lại
+distance; kết quả phải có cùng digest giữa các repeat cùng cấu hình. Exact đạt
+recall 1 ở mọi N. Chúng tôi kiểm tra lại kết quả bằng một bước hậu kiểm tách khỏi
+quá trình đo: nạp raw NPZ, kiểm tra checksum và tính lại recall cho 22 cấu hình
+evaluation. Biểu đồ/bảng được sinh sau bước này từ metrics CSV và
+target comparisons, lưu checksum input/output trong \code{generated/provenance.json}.
+M3 giữ source snapshot đúng phiên bản đo; sửa cấu trúc path sau này không đổi số liệu.
+
+\clearpage
+\section{Recall và throughput}
+\chart{recall_qps}{Hình 1. Tất cả cấu hình evaluation đã chọn trước khi đo; trục QPS là log. Đường dọc chỉ ngưỡng recall 0,95. Các điểm không phải đường Pareto của toàn bộ không gian tham số.}
+
+\textbf{Hiệu quả phụ thuộc quy mô.} Ở 10K, Exact đạt 1.273,37 QPS; HNSW tại
+cấu hình chọn cho 0,95 đạt 1.102,71 QPS và IVF đạt 885,57 QPS. ANN chưa cho lợi
+thế tốc độ ở mức recall này. Khi lên 1M, Exact còn 22,12 QPS, HNSW đạt 2.815,97
+QPS và IVF đạt 227,38 QPS. Đây là so sánh tại \emph{recall tối thiểu}, không phải
+so sánh ở cùng một recall chính xác: HNSW 1M đạt 0,96328, IVF đạt 0,99453.
+
+\textbf{Cấu hình không đạt ngưỡng đánh giá.} HNSW 500K, cấu hình chọn cho ngưỡng
+0,90, đạt 0,91172 trên tuning nhưng chỉ 0,89961 trên evaluation. Bảng so sánh M3
+ghi ``không đạt'' và không công bố speedup cho lựa chọn đó. Cấu hình khác đã
+chọn trước cho 0,95 đạt 0,96758; không lấy kết quả này để thay lựa chọn 0,90 sau đo.
+
+\textbf{LSH đã cải thiện recall, chưa cải thiện tốc độ.} Trên cùng 1.000 query
+pilot 10K, preset $(24,4,250)$ đạt 0,3267; $(32,4,500)$ đạt 0,9626.
+Evaluation 10K của cấu hình mới đạt 0,96562. Không so trực tiếp mức tăng pilot
+với smoke evaluation như một phép đo trên cùng query. Tại 1M, LSH đạt 0,96016
+nhưng chỉ 2,25 QPS, khoảng 0,10 lần throughput Exact.
+
+\clearpage
+\section{Khả năng mở rộng của query}
+\chart{query_scaling}{Hình 2. Cấu hình đã chọn cho ngưỡng 0,95 ở mỗi N, cùng Exact. Các đường nối chỉ hỗ trợ đọc xu hướng giữa bốn phép đo; cấu hình có thể đổi theo N. Trục thời gian và throughput là log.}
+
+\textbf{Batch và single-query trả lời hai câu hỏi khác nhau.} Ở 1M, HNSW có
+batch amortized time khoảng 0,355 ms/query nhưng single-query p50 khoảng 10,96 ms,
+p95 khoảng 12,14 ms. Vì hai chế độ đo khác nhau, chúng tôi phân tích riêng các chỉ số này. Wrapper
+thiết lập thread limits và rerank theo lời gọi; batch phân bổ overhead trên nhiều
+query. Chưa có profiling tách từng thành phần nên đây là giải thích khả dĩ,
+không phải kết luận định lượng về nguyên nhân.
+
+\textbf{Biến thiên giữa các quy mô đo.}
+Ví dụ QPS HNSW ở 500K cao hơn ở 100K trong cấu hình 0,95. Các phép đo khác cấu
+hình tìm kiếm, cấu trúc index và điều kiện tải nền; ba repeat không loại bỏ các
+nguồn nhiễu này. Vì vậy, chúng tôi chưa đủ cơ sở để suy ra độ phức tạp tiệm cận
+hoặc khẳng định thuật toán nhanh hơn khi N tăng từ bốn điểm đo này.
+
+\textbf{Diễn giải latency.} p50/p95 được đo riêng trên 16 query, lặp ba lần,
+không phải 48 query độc lập. Chỉ số quality chính là recall trên mẫu batch 256
+query; metadata lưu thêm recall/agreement của single-query mode. Không suy rộng
+48 quan sát này thành p99, SLA hoặc latency ở tải đồng thời.
+
+\clearpage
+\section{Chi phí xây chỉ mục và tài nguyên}
+\chart{resources}{Hình 3. Cấu hình chọn cho ngưỡng 0,95. Build và speedup dùng trục log; RSS/bundle dùng trục tuyến tính. Build đo một lần, RSS là toàn process; không thể đồng nhất RSS với kích thước index.}
+
+\textbf{HNSW đổi build time lấy throughput.} Ở 1M, build HNSW mất 360,51 s,
+so với 24,01 s của IVF và 2,05 s để tạo state Exact. HNSW có peak RSS 1.743,9 MiB
+và bundle 1.121,8 MiB. Với dữ liệu thường xuyên phải xây lại, chi phí này cần
+được tính cùng số lượng query trong vòng đời index.
+
+\textbf{IVF-Flat không nén vector.} Bundle IVF 1M khoảng 992,3 MiB: gồm native
+index và base/ID phục vụ rerank. Chúng tôi báo cáo kích thước của toàn bộ state
+phục vụ adapter; đại lượng này khác kích thước index native thuần trong tài liệu Faiss.
+
+\textbf{LSH xét nhiều candidate.} Ở 1M, $(L,K,w)=(32,5,500)$ rerank trung bình
+208.240,9 vector/query, bằng 20,8\% base. Ở 10K, cấu hình $(32,4,500)$ xét 44,2\%.
+Chi phí dict/set và rerank Python/NumPy có thể lấn át lợi ích giảm số distance.
+LSH 1M có RSS 1.426,2 MiB, thấp hơn Exact 1.653,7 MiB trong run này, nhưng chậm hơn.
+RSS bao gồm input và workspace; chưa đo riêng ownership bộ nhớ của từng index.
+
+\clearpage
+\section{Trade-off và lựa chọn theo workload}
+\subsection{Các cấu hình dùng trong hình theo N}
+\begin{center}\small\input{generated/parameters_table.tex}\end{center}
+Mọi dòng ANN trên các hình scaling đạt recall ít nhất 0,95 ở cả tuning và
+evaluation. $M=16$ và $efConstruction=100$ của HNSW giữ cố định; các tham số còn
+lại và seed được lưu trong manifest/selection. So sánh ngưỡng 0,90 đầy đủ nằm
+trong \code{target_comparisons.csv}; không trộn đường 0,90 và 0,95.
+
+\subsection{Diễn giải theo nhu cầu}
+\textbf{Ưu tiên tính đúng và quy mô nhỏ: Exact.} Exact cho top-10 canonical,
+không cần tuning recall, build nhanh và có batch throughput cạnh tranh ở 10K.
+Nó cũng là công cụ bắt buộc để tạo ground truth. Khi N lớn, chi phí vét cạn tăng
+và throughput thấp hơn các cấu hình HNSW/IVF đạt ngưỡng.
+
+\textbf{Ưu tiên throughput ở base lớn, truy vấn nhiều: HNSW.} Trong run này,
+HNSW ở 500K/1M tăng tốc đáng kể tại ngưỡng 0,95; đánh đổi là build time và bundle
+lớn. Quan sát này chỉ áp dụng cho các cấu hình đã đo; chúng tôi chưa đánh giá
+workload có database thay đổi thường xuyên hoặc bộ nhớ bị giới hạn.
+
+\textbf{Ưu tiên build nhanh hơn với recall cao: IVF.} Ở 1M, IVF cấu hình 0,95
+thực tế đạt 0,99453, build nhanh hơn HNSW khoảng 15 lần, nhưng QPS thấp hơn
+khoảng 12,4 lần. $nprobe$ là tham số điều chỉnh số lists tìm kiếm; kết quả tốt
+phụ thuộc phân cụm và phân bố dữ liệu. Chưa đánh giá cập nhật online hay load index.
+
+\textbf{LSH: bài học về candidate và implementation.} Tăng độ rộng bucket giúp
+recall nhưng có thể làm candidate set lớn. Với implementation single-probe hiện
+tại, LSH chưa có lợi thế tốc độ so với baseline; chỉ báo recall tăng là chưa đủ.
+Trong các lần tái lập tiếp theo, chúng tôi có thể khảo sát thêm multi-probe,
+candidate budget hoặc native hash table để đối chiếu ảnh hưởng của implementation.
+
+\subsection{Ước lượng hoàn vốn build, chỉ cho batch workload}
+Nếu index tĩnh và tốc độ trung bình giữ nguyên, tổng thời gian đơn giản là
+$T_m(Q)=B_m+Q/\mathrm{QPS}_m$. Với 1M, ngưỡng hòa vốn so với Exact là
+\[
+Q^*_m=\frac{B_m-B_E}{1/\mathrm{QPS}_E-1/\mathrm{QPS}_m}.
+\]
+Thế số đo cho HNSW cho khoảng 8.000 query, IVF khoảng 538 query.
+Đây là \emph{ước lượng đại số}, không phải phép đo workload mới: bỏ qua load,
+I/O, cập nhật dữ liệu, concurrent queries và biến thiên timing; áp dụng cho chế
+độ batch được đo. LSH vừa build lâu hơn vừa có QPS thấp hơn Exact ở 1M nên không
+có điểm hoàn vốn dương theo mô hình này.
+
+\clearpage
+\section{Giới hạn, tái lập và kết luận}
+\subsection{Giới hạn ảnh hưởng đến kết luận}
+\textbf{Dataset và độ bao phủ.} Chỉ một dataset SIFT1M, chiều cố định 128,
+metric L2, workload tĩnh. Không đo tác động dimension, drift, cập nhật index,
+GPU, nhiều node hoặc embedding hiện đại. Không tổng quát thành scalability phân tán.
+
+\textbf{Mẫu và lựa chọn tham số.} Mẫu evaluation là 256/9.000 query, chưa có
+khoảng tin cậy giữa nhiều seed. Evaluation 10K từng được xem ở smoke M2; dù M3
+không dùng nó để tuning, không gọi đó là dữ liệu hoàn toàn chưa từng quan sát.
+Grid nhỏ và tuning timing một lần/candidate không bảo đảm optimum; tham số chọn
+trên máy khác có thể khác. Không chỉnh lại tham số khi evaluation hụt ngưỡng.
+
+\textbf{Implementation và timer.} Exact dùng float64, Faiss dùng native float32
+rồi rerank float64, LSH có dict/set Python. Vì thế kết quả là so sánh các adapter
+thực tế, không cô lập riêng bản chất lý thuyết của thuật toán. Overhead API nằm
+trong timer; ứng dụng nền có thể gây nhiễu. Build chỉ đo một lần, p95 chỉ có 48
+quan sát và RSS 20 ms có thể bỏ lỡ spike ngắn. Strict-ID recall tính khác ID do tie
+là miss ngay cả khi khoảng cách bằng nhau.
+
+\subsection{Lưu trữ và kiểm tra kết quả tái lập}
+Để đối chiếu được quá trình thực hiện, chúng tôi lưu cấu hình, seed, phiên bản
+thư viện, ID query và tham số đã chọn cùng với kết quả từng lần đo. Chúng tôi
+cũng giữ bản mã nguồn tương ứng với lần chạy, nhằm phân biệt kết quả đã báo cáo
+với các thay đổi mã nguồn về sau. Các dữ liệu này được tổ chức trong thư mục
+\code{outputs/benchmark_m3/reference} của mã nguồn nộp kèm.
+
+Trước khi tổng hợp báo cáo, chúng tôi nạp lại các file kết quả, kiểm tra checksum,
+đối chiếu query ID và tính lại khoảng cách, Recall@10. Bước hậu kiểm này đạt
+trên 22 cấu hình evaluation. Đây là kiểm tra nội bộ của nhóm trên kết quả đã
+lưu, chưa phải một lần tái lập do nhóm khác thực hiện. Biểu đồ và bảng được sinh
+trực tiếp từ dữ liệu sau hậu kiểm; chúng tôi lưu thêm checksum của script và
+các file đầu vào, đầu ra để truy nguyên số liệu trong báo cáo.
+
+Chúng tôi cung cấp cấu hình và hướng dẫn thực hiện trong README để hỗ trợ việc
+chạy lại thí nghiệm. Kết quả dự đoán được đóng gói riêng trong
+\code{reference-results.zip}, cho phép đối chiếu các ID và chỉ số đã báo cáo.
+Việc kiểm tra lại các file này xác nhận tính nhất quán của kết quả đã lưu;
+việc chạy lại toàn bộ thí nghiệm còn phụ thuộc dữ liệu, môi trường và phần cứng.
+Do tiêu chí chọn cấu hình có sử dụng thời gian đo, chúng tôi không kỳ vọng các
+lần chạy trên máy khác sẽ cho cùng thời gian hoặc luôn chọn cùng tham số.
+
+\subsection{Kết luận}
+Qua bài tái lập, chúng tôi đã thực hành cài đặt LSH, sử dụng HNSW/IVF từ Faiss
+và đối chiếu với Exact trên SIFT1M. Trong thiết lập đã đo ở 1M, HNSW có throughput
+cao nhất trong các cấu hình khảo sát; IVF có thời gian build thấp hơn HNSW và
+giữ recall cao. Exact cho kết quả canonical top-k và có tốc độ cạnh tranh ở 10K.
+Với LSH, tuning giúp tăng recall nhưng implementation của nhóm vẫn chậm hơn
+Exact; candidate set lớn là một yếu tố cần xem xét thêm bằng profiling.
+Những quan sát này giúp chúng tôi hiểu rõ hơn các đánh đổi của các phương pháp
+đã học. Chúng chưa đủ để xác nhận mọi kết luận định lượng của các công bố gốc
+hoặc khẳng định ưu thế chung của một phương pháp ngoài phạm vi thí nghiệm này.
+
+\clearpage
+\appendix
+\section{Bảng số liệu: cấu hình chọn cho ngưỡng 0,95}
+\begin{center}\footnotesize\input{generated/metrics_table.tex}\end{center}
+\small
+QPS là median batch throughput; RSS là peak process RSS sample được; disk là
+bundle adapter không nén. Cấu hình Exact có recall 1 và đóng vai trò baseline.
+CSV đầy đủ có cả ngưỡng 0,90, repeat timings và single-query latency; không suy
+ra latency single-query từ bảng QPS này. MiB = $2^{20}$ bytes.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{datar} M. Datar, N. Immorlica, P. Indyk và V. S. Mirrokni.
+\emph{Locality-sensitive hashing scheme based on p-stable distributions}.
+SoCG, 2004, tr. 253--262.
+\href{https://research.google/pubs/locality-sensitive-hashing-scheme-based-on-p-stable-distributions/}{Trang công bố của tác giả}.
+\bibitem{hnsw} Yu. A. Malkov và D. A. Yashunin.
+\emph{Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs}.
+arXiv:1603.09320, 2016, bản sửa đổi 2018.
+\url{https://arxiv.org/abs/1603.09320}.
+\bibitem{faiss} Meta/Faiss contributors. \emph{Faiss indexes}.
+Tài liệu IndexHNSWFlat và IndexIVFFlat.
+\url{https://github.com/facebookresearch/faiss/wiki/Faiss-indexes}.
+\bibitem{annbench} ANN-Benchmarks contributors. \emph{ANN-Benchmarks: datasets and benchmark framework}.
+\url{https://github.com/erikbern/ann-benchmarks}.
+\bibitem{local} Nhóm mini-project CO5135. \emph{Benchmark SIFT1M reference artifacts}, 02/12/2026.
+\code{outputs/benchmark_m3/reference}: manifest, selection, summary, metrics,
+target comparisons, audit và raw predictions. Đây là nguồn của mọi số đo trong báo cáo.
+\end{thebibliography}
+\normalsize
+\end{document}

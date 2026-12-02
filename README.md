@@ -56,7 +56,24 @@ Tuning riêng, đóng băng lựa chọn rồi benchmark 10K/100K/500K/1M với 
 Xem [protocol và cách resume/audit](docs/M3_BENCHMARK.md) và
 [kết quả M3 đã audit](reports/mini-project/M3_BENCHMARK.md). Run ngày 02/12/2026
 đã hoàn tất cả bốn quy mô, dùng mẫu 256 evaluation queries và 3 lượt đo query;
-31 tests và dependency check đạt. M4 (biểu đồ và final report) là bước tiếp theo.
+Benchmark đã audit; báo cáo M4 và hướng dẫn tái tạo được cung cấp bên dưới.
+
+## Báo cáo M4 bằng LaTeX
+
+Đã hoàn tất M4: [PDF 9 trang](reports/mini-project/final_report.pdf),
+[source LaTeX](reports/mini-project/latex/main.tex) và
+[gói Overleaf](reports/mini-project/final_report_latex.zip).
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.m4_figures
+.\.venv\Scripts\python.exe -m experiments.build_report
+.\.venv\Scripts\python.exe -m experiments.demo_results --size 10000
+```
+
+Biểu đồ PGFPlots được sinh từ reference đã audit. Nếu chỉ cần biên dịch PDF,
+dùng source LaTeX và các file generated có sẵn, không cần chạy lại dataset/benchmark.
+Xem [hướng dẫn LaTeX](reports/mini-project/latex/README.md) và
+[demo cache](docs/M4_REPORT_DEMO.md). 36 tests đạt; M5 còn slide/video/nộp bài.
 
 ## Kiểm tra và tái lập kết quả
 

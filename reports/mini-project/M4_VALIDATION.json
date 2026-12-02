@@ -1,0 +1,27 @@
+{
+  "status": "passed",
+  "date": "2026-12-02",
+  "pdf_pages": 9,
+  "visual_review": "Revised PDF rendered: all 9 pages reviewed, sections 1.1 and 7.2 inspected at page scale",
+  "overfull_boxes": 0,
+  "missing_glyph_warnings": 0,
+  "reference_audited_configurations": 22,
+  "unit_tests_passed": 36,
+  "dependency_check": "passed",
+  "cached_demo_sizes": [
+    10000,
+    1000000
+  ],
+  "latex_zip_integrity": "passed",
+  "build_break_even_estimates_queries": {
+    "hnsw": 7990,
+    "ivf": 538
+  },
+  "sha256": {
+    "reports/mini-project/final_report.pdf": "0d570eef5f1a3ee9821b27131f87f5d76115c80fa502d76cd7309c86dfa72f46",
+    "reports/mini-project/final_report_latex.zip": "c7590c90a8e86838185d79a3b039fb5a8bfcccdca6be71892d3b28446c356daa",
+    "reports/mini-project/latex/main.tex": "a6bc2f24808cb4c9debf259a72ca4ac5ff3f8faed79e5dd64a4b0b0b07395dcd",
+    "reports/mini-project/latex/generated/provenance.json": "20f6dcba98793ffaf036bc4b7d5ec434b0999e7931c2a18cb3542d98cbdcd4d4"
+  },
+  "editorial_revision": "Reframed as replication of published methods; author voice in section 7.2; internal verification distinguished from external replication; measured results unchanged"
+}

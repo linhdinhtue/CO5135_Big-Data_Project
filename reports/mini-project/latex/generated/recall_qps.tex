@@ -1,0 +1,32 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.65cm,vertical sep=1.8cm},width=7.15cm,height=5.65cm,grid=major,tick label style={font=\footnotesize},label style={font=\small},title style={font=\small},legend style={font=\scriptsize,draw=none,fill=white},legend pos=north west]
+\nextgroupplot[ymode=log,xmin=0.89,xmax=1.005,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 10,000}]
+\addplot+[color=black,mark=square*,thick,mark size=2pt,only marks] coordinates {(1,1273.36956)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt,only marks] coordinates {(0.965625,103.620601)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt,only marks] coordinates {(0.930078125,3018.5262) (0.998828125,1102.70775)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt,only marks] coordinates {(0.986328125,885.565864)};
+\draw[dashed,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.89,xmax=1.005,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 100,000}]
+\addplot+[color=black,mark=square*,thick,mark size=2pt,only marks] coordinates {(1,301.112635)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt,only marks] coordinates {(0.932421875,18.92655) (0.98984375,13.1638877)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt,only marks] coordinates {(0.944921875,3956.14245) (0.981640625,1438.19982)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt,only marks] coordinates {(0.9671875,1542.99408)};
+\draw[dashed,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.89,xmax=1.005,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 500,000}]
+\addplot+[color=black,mark=square*,thick,mark size=2pt,only marks] coordinates {(1,40.1707634)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt,only marks] coordinates {(0.95390625,6.14380947)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt,only marks] coordinates {(0.899609375,4357.63966) (0.967578125,3047.66258)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt,only marks] coordinates {(0.9421875,1170.98108) (0.99921875,311.558517)};
+\draw[dashed,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.89,xmax=1.005,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 1,000,000}]
+\addplot+[color=black,mark=square*,thick,mark size=2pt,only marks] coordinates {(1,22.1150993)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt,only marks] coordinates {(0.96015625,2.25131259)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt,only marks] coordinates {(0.96328125,2815.97494)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt,only marks] coordinates {(0.926171875,766.836479) (0.99453125,227.375878)};
+\draw[dashed,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\end{groupplot}\end{tikzpicture}
+\par\smallskip{\small\textcolor{black}{$\blacksquare$ EXACT}\quad\textcolor{orange!85!black}{$\blacktriangle$ LSH}\quad\textcolor{blue!75!black}{$\bullet$ HNSW}\quad\textcolor{teal!80!black}{$\blacklozenge$ IVF}}

@@ -1,0 +1,37 @@
+{
+  "run": "outputs/benchmark_m3/reference",
+  "selection": "frozen 0.95 target for scaling; all selected configs for Recall-QPS",
+  "source_sha256": "df20889f16f137c4e26cde9723d28d3c1d99d144f604b3cb682ee7ecf0df9024",
+  "inputs": {
+    "metrics.csv": "5d49ac51273d44cf6aeb04a39b0f5d5ff0fb93771281e9ed65c6d22ffa0c831b",
+    "target_comparisons.csv": "9119acddf6901a894a1a6648ea9a9f4c6553b2e02881374f743eeeae915762d7",
+    "audit.json": "3f95333b211154318851af0d4b38ea3ed699482db609afc27132c97994d3c6ca",
+    "manifest.json": "6fd3fee62901540a31e43751e7403c682eac556b56470e3beb22cd510f9d1852",
+    "summary.json": "9725de0f9158175d5fa22a45aeb0d5fa5199942da42e0536d57cb29cd33dc736"
+  },
+  "outputs": {
+    "metrics_table.tex": "51bf01823d7924dbffcbf033b1af782039bae6d187e5af7e9cadf5e661912eee",
+    "parameters_table.tex": "926e0bcdb9b07f8dacf1276435c931d836fb39477b5cfd20f53da412aa8ec94b",
+    "query_scaling.tex": "c067c7ccfea7454dbd82a9c06dd186110f79de7cd4a03049c8100242b5973036",
+    "recall_qps.tex": "a0de8eecfcb4da529771d4167b2e728c9483e81c69c24774066b9b69bc83c1d0",
+    "resources.tex": "b55851b08f7f9ba61a7926d560adbf4c491112bfe17cfc7c2afd9f4362be8804"
+  },
+  "checks": {
+    "audited_configurations": 22,
+    "scaling_rows": 16,
+    "all_scaling_rows_meet_095": true,
+    "failed_targets_preserved": [
+      {
+        "N": 500000,
+        "method": "hnsw",
+        "target": 0.9,
+        "tuning_recall": 0.91171875,
+        "evaluation_recall": 0.899609375,
+        "target_met": false,
+        "qps_if_target_met": null,
+        "speedup_vs_exact_if_target_met": null
+      }
+    ],
+    "no_new_benchmark_measurements": true
+  }
+}

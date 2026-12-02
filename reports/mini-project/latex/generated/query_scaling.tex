@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.65cm,vertical sep=1.8cm},width=7.15cm,height=5.65cm,grid=major,tick label style={font=\footnotesize},label style={font=\small},title style={font=\small},legend style={font=\scriptsize,draw=none,fill=white},legend pos=north west]
+\nextgroupplot[xmode=log,ymode=log,title={Batch throughput},ylabel={QPS (query/s)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,1273.36956) (100000,301.112635) (500000,40.1707634) (1000000,22.1150993)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,103.620601) (100000,13.1638877) (500000,6.14380947) (1000000,2.25131259)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,1102.70775) (100000,1438.19982) (500000,3047.66258) (1000000,2815.97494)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,885.565864) (100000,1542.99408) (500000,311.558517) (1000000,227.375878)};
+
+\nextgroupplot[xmode=log,ymode=log,title={Batch amortized time},ylabel={ms/query},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,0.785317969) (100000,3.32101641) (500000,24.8937266) (1000000,45.2179746)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,9.65059063) (100000,75.9654004) (500000,162.765464) (1000000,444.185319)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,0.906858594) (100000,0.695313672) (500000,0.328120313) (1000000,0.355116797)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,1.12922148) (100000,0.648090625) (500000,3.20966992) (1000000,4.39800391)};
+
+\nextgroupplot[xmode=log,ymode=log,title={Single-query p50},ylabel={Latency (ms)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,34.6452) (100000,20.73905) (500000,74.23585) (1000000,156.4976)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,21.90535) (100000,93.7602) (500000,160.15525) (1000000,381.8975)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,21.8894) (100000,27.3418) (500000,11.9588) (1000000,10.95725)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,35.1243) (100000,19.781) (500000,25.4682) (1000000,19.80375)};
+
+\nextgroupplot[xmode=log,ymode=log,title={Single-query p95},ylabel={Latency (ms)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,55.697635) (100000,25.67887) (500000,89.811985) (1000000,206.205045)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,28.612145) (100000,150.381895) (500000,210.476575) (1000000,559.80079)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,28.812005) (100000,36.52517) (500000,12.641765) (1000000,12.135755)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,68.79323) (100000,28.340785) (500000,45.138555) (1000000,23.88233)};
+
+\end{groupplot}\end{tikzpicture}
+\par\smallskip{\small\textcolor{black}{$\blacksquare$ EXACT}\quad\textcolor{orange!85!black}{$\blacktriangle$ LSH}\quad\textcolor{blue!75!black}{$\bullet$ HNSW}\quad\textcolor{teal!80!black}{$\blacklozenge$ IVF}}

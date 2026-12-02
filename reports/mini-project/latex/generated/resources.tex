@@ -1,0 +1,28 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.65cm,vertical sep=1.8cm},width=7.15cm,height=5.65cm,grid=major,tick label style={font=\footnotesize},label style={font=\small},title style={font=\small},legend style={font=\scriptsize,draw=none,fill=white},legend pos=north west]
+\nextgroupplot[xmode=log,ymode=log,title={Build (one observation)},ylabel={Time (s)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,0.0189306) (100000,0.1801999) (500000,0.6883883) (1000000,2.0518494)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,2.8105588) (100000,14.440859) (500000,43.7149218) (1000000,111.918794)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,2.7666179) (100000,32.1651466) (500000,160.373311) (1000000,360.505265)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,0.3300965) (100000,7.0803786) (500000,14.2583452) (1000000,24.0118891)};
+
+\nextgroupplot[xmode=log,title={Peak process RSS},ylabel={RSS (MiB)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,97.2773438) (100000,396.207031) (500000,862.378906) (1000000,1653.66016)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,83.3203125) (100000,392.789062) (500000,764.710938) (1000000,1426.15234)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,75.5898438) (100000,389.542969) (500000,898.4375) (1000000,1743.85547)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,81.609375) (100000,382.1875) (500000,924.578125) (1000000,1731.96875)};
+
+\nextgroupplot[xmode=log,title={Serialized adapter bundle},ylabel={Size (MiB)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,9.92015648) (100000,99.1840725) (500000,495.912588) (1000000,991.823233)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,6.7295332) (100000,62.1372519) (500000,326.267853) (1000000,651.328859)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,11.2175903) (100000,112.176636) (500000,560.888123) (1000000,1121.76538)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,9.96843052) (100000,99.3394632) (500000,496.26188) (1000000,992.317826)};
+
+\nextgroupplot[xmode=log,ymode=log,title={Batch speedup vs Exact},ylabel={Speedup (times)},xlabel={N (vectors)},xtick={10000,100000,500000,1000000},xticklabels={10K,100K,500K,1M},x tick label style={rotate=25,anchor=east},log ticks with fixed point]
+\addplot+[color=black,mark=square*,thick,mark size=2pt] coordinates {(10000,1) (100000,1) (500000,1) (1000000,1)};
+\addplot+[color=orange!85!black,mark=triangle*,thick,mark size=2pt] coordinates {(10000,0.0813751198) (100000,0.043717487) (500000,0.152942313) (1000000,0.101799795)};
+\addplot+[color=blue!75!black,mark=*,thick,mark size=2pt] coordinates {(10000,0.865976211) (100000,4.77628521) (500000,75.867679) (1000000,127.332683)};
+\addplot+[color=teal!80!black,mark=diamond*,thick,mark size=2pt] coordinates {(10000,0.695450786) (100000,5.12430867) (500000,7.75585252) (1000000,10.2814767)};
+
+\end{groupplot}\end{tikzpicture}
+\par\smallskip{\small\textcolor{black}{$\blacksquare$ EXACT}\quad\textcolor{orange!85!black}{$\blacktriangle$ LSH}\quad\textcolor{blue!75!black}{$\bullet$ HNSW}\quad\textcolor{teal!80!black}{$\blacklozenge$ IVF}}

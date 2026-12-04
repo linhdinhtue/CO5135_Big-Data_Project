@@ -1,0 +1,525 @@
+% Seminar CO5135 — ANN Search at Scale. Biên dịch: xelatex seminar_slides.tex (2 lần)
+\documentclass[aspectratio=169,11pt]{beamer}
+\usepackage{fontspec}
+\setsansfont{TeX Gyre Heros}
+\setmonofont{DejaVu Sans Mono}[Scale=0.85]
+\usepackage{amsmath,booktabs,array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit,backgrounds,decorations.pathreplacing}
+
+% ---------- Màu (thống nhất với mini-project) ----------
+\definecolor{cExact}{HTML}{222222}
+\definecolor{cLSH}{HTML}{E07B00}
+\definecolor{cHNSW}{HTML}{1F5FBF}
+\definecolor{cIVF}{HTML}{00897B}
+\definecolor{cPQ}{HTML}{7B3FA0}
+\definecolor{cTree}{HTML}{8D6E63}
+\definecolor{ink}{HTML}{1A2433}
+\definecolor{muted}{HTML}{6B7785}
+\definecolor{accent}{HTML}{1F5FBF}
+\definecolor{soft}{HTML}{EEF3FA}
+
+% ---------- Theme gọn ----------
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{frametitle}{%
+  \vspace{0.35cm}\hspace*{0.1cm}\insertframetitle\par
+  \hspace*{0.1cm}{\color{accent}\rule{1.6cm}{2pt}}\vspace{-0.1cm}}
+\setbeamertemplate{itemize item}{\color{accent}\textbullet}
+\setbeamertemplate{itemize subitem}{\color{muted}--}
+\setbeamertemplate{footline}{%
+  \hbox to\paperwidth{\hspace{0.45cm}{\color{muted}\tiny\insertshortsrc}\hfill
+  {\color{muted}\tiny CO5135 Seminar · \insertframenumber/\inserttotalframenumber}\hspace{0.45cm}}\vspace{0.22cm}}
+\newcommand{\insertshortsrc}{\srcline}
+\newcommand{\srcline}{}
+\newcommand{\src}[1]{\renewcommand{\srcline}{Nguồn: #1}}
+\newcommand{\nosrc}{\renewcommand{\srcline}{}}
+\newcommand{\hl}[1]{{\color{accent}\textbf{#1}}}
+\tikzset{
+  box/.style={draw=#1,fill=#1!8,rounded corners=4pt,align=center,inner sep=5pt,line width=0.8pt},
+  pt/.style={circle,fill=muted!60,inner sep=0pt,minimum size=3.2pt},
+  fam/.style={box=#1,text width=2.1cm,minimum height=2.4cm,font=\small},
+  r/.style={box=#1,font=\scriptsize,text width=2.55cm,inner sep=3pt},
+  col/.style={draw=#1,fill=#1!6,rounded corners=4pt,line width=0.8pt,minimum width=3.95cm,minimum height=4.9cm,anchor=north},
+  hd/.style={font=\small\bfseries,anchor=north},
+  tx/.style={font=\scriptsize,text width=3.6cm,align=left,anchor=north},
+  q/.style={star,star points=5,fill=red!80!black,inner sep=0pt,minimum size=8pt},
+}
+
+\title{Approximate Nearest Neighbor Search at Scale}
+\subtitle{Hashing, Partitioning, Quantization, Graphs --- và khi dữ liệu vượt quá RAM}
+\author{Đinh Thị Thu Thủy (2570508) \and Đinh Trương Tuệ Linh (2570441)}
+\institute{CO5135 Big Data · Seminar · Topic 13: Finding similar high-dimensional items for big data sets\\Trường Đại học Bách khoa -- ĐHQG TP.HCM}
+\date{12/2026}
+
+\begin{document}
+
+% ===== 1 =====
+{\setbeamertemplate{footline}{}
+\begin{frame}
+\vspace{0.6cm}
+{\color{accent}\small CO5135 BIG DATA · SEMINAR}\par\vspace{0.25cm}
+{\Huge\bfseries Approximate Nearest Neighbor\\[2pt] Search at Scale\par}
+\vspace{0.25cm}
+{\large\color{muted} Hashing · Partitioning · Quantization · Graphs\\ --- và khi dữ liệu vượt quá RAM\par}
+\vspace{0.6cm}
+\begin{tikzpicture}
+\node[box=accent,text width=11.8cm,align=left,font=\normalsize]{\textbf{Câu hỏi dẫn dắt:} Có những họ phương pháp nào để tìm vector tương tự trên dữ liệu lớn,
+mỗi họ đánh đổi gì, và chọn chúng theo điều kiện nào?};
+\end{tikzpicture}
+\vfill
+{\small Đinh Thị Thu Thủy --- 2570508 \quad·\quad Đinh Trương Tuệ Linh --- 2570441}\par
+{\scriptsize\color{muted} Topic 13: Finding similar high-dimensional items for big data sets · HCMUT · 12/2026}
+\vspace{0.3cm}
+\end{frame}}
+
+% ===== 2 =====
+\src{[R3], [R20]}
+\begin{frame}{Bài toán: tìm $k$ vector gần nhất}
+\begin{columns}[T]
+\column{0.53\textwidth}
+\begin{itemize}\setlength\itemsep{2pt}\small
+\item Ảnh, văn bản, âm thanh $\rightarrow$ \hl{vector embedding} $x\in\mathbb{R}^d$
+\item Ví dụ: tìm ảnh giống, gợi ý sản phẩm, RAG lấy đoạn văn bản liên quan
+\item \textbf{$k$-NN:} $k$ vector có $\|q-x\|_2$ nhỏ nhất (hoặc $\langle q,x\rangle$ lớn nhất)
+\item \textbf{Exact:} so với \emph{mọi} vector
+\item \textbf{ANN:} chấp nhận bỏ sót một phần để nhanh hơn nhiều bậc
+\end{itemize}
+\vspace{0pt}
+\begin{tikzpicture}
+\node[box=cHNSW,text width=6.6cm,align=left,font=\small]{
+$\text{Recall@}k=|\,\text{trả về}\cap\text{đúng}\,|\,/\,k$ \quad {\scriptsize(Recall@10 $=0{,}95$: trung bình 9,5/10 kết quả đúng)}};
+\end{tikzpicture}
+\column{0.45\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.95]
+\foreach \x/\y in {0.3/0.4,0.9/2.6,1.4/1.1,2.1/3.1,2.4/0.3,3.4/2.9,3.8/0.8,4.3/1.9,0.5/1.8,1.2/3.3,3.0/0.1,4.6/3.2,0.2/2.9,4.7/0.3,2.0/1.2,3.3/1.2,2.9/2.6,1.6/2.4,2.8/1.9,2.3/2.2}
+  \node[pt] at (\x,\y){};
+\foreach \x/\y in {2.0/1.2,3.3/1.2,2.9/2.6,1.6/2.4,2.8/1.9}
+  \node[circle,draw=cHNSW,line width=1pt,inner sep=0pt,minimum size=6pt] at (\x,\y){};
+\node[q] (Q) at (2.45,1.85){};
+\draw[cHNSW,dashed] (2.45,1.85) circle (1.0);
+\node[font=\scriptsize,red!70!black,below=1pt] at (Q.south){$q$};
+\node[font=\scriptsize,cHNSW,align=center] at (2.45,-0.55){5 láng giềng gần nhất của $q$};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ===== 3 =====
+\src{[R6] Beyer et al. 1999; [R7] Weber et al. 1998; [R9] SIFT1B}
+\begin{frame}{Vì sao khó khi dữ liệu lớn?}
+\vspace{0.2cm}
+\begin{tikzpicture}
+\node[box=cExact,text width=4.0cm,minimum height=4.3cm,align=left] (a) at (0,0){
+{\bfseries\large 1. Tính toán}\\[4pt]\small
+Quét toàn bộ: $O(N\cdot d)$ mỗi query.\\[4pt]
+$10^9\times128\approx$\\ \textbf{$1{,}28\cdot10^{11}$} phép nhân-cộng cho \emph{một} query.\\[4pt]
+Nhân với hàng nghìn query/giây.};
+\node[box=cLSH,text width=4.0cm,minimum height=4.3cm,align=left] (b) at (4.75,0){
+{\bfseries\large 2. Số chiều}\\[4pt]\small
+\emph{Curse of dimensionality}: khi $d$ tăng, $\frac{D_{\max}-D_{\min}}{D_{\min}}\to 0$ (khoảng cách ``co cụm'') [R6].\\[4pt]
+Cây chia không gian (KD-tree) phải duyệt gần hết $\Rightarrow$ suy biến về quét tuần tự [R7].};
+\node[box=cPQ,text width=4.0cm,minimum height=4.3cm,align=left] (c) at (9.5,0){
+{\bfseries\large 3. Bộ nhớ}\\[4pt]\small
+$10^9$ vector $\times$ 128 chiều $\times$ 4 B\\ $=$ \textbf{512 GB} (float32).\\[4pt]
+Embedding 768 chiều:\\ $10^8$ đoạn văn $\approx$ \textbf{307 GB}.\\[4pt]
+Vượt RAM một máy thông thường.};
+\end{tikzpicture}
+\vspace{0.25cm}
+\begin{center}\small\color{muted}$\Rightarrow$ Các hướng giải khác nhau ở \textbf{thuật toán}, \textbf{cách nén}, và \textbf{nơi đặt dữ liệu} (RAM · SSD · GPU · nhiều máy).\end{center}
+\end{frame}
+
+% ===== 4 =====
+\src{tổng hợp từ [R15], [R18]}
+\begin{frame}{Bản đồ các hướng giải}
+\centering
+\begin{tikzpicture}
+\node[fam=cTree] (t) at (0,0){\textbf{Cây}\\[2pt]\scriptsize KD-tree, Annoy\\ chia đệ quy\\ không gian};
+\node[fam=cLSH] (h) at (2.65,0){\textbf{Hashing}\\[2pt]\scriptsize LSH, MinHash\\ gần nhau $\Rightarrow$\\ cùng bucket};
+\node[fam=cIVF] (p) at (5.3,0){\textbf{Phân vùng}\\[2pt]\scriptsize IVF\\ k-means, chỉ\\ dò vài cụm};
+\node[fam=cPQ] (qz) at (7.95,0){\textbf{Lượng tử}\\\textbf{hóa}\\[2pt]\scriptsize PQ, OPQ, ScaNN\\ nén vector\\ thành mã ngắn};
+\node[fam=cHNSW] (g) at (10.6,0){\textbf{Đồ thị}\\[2pt]\scriptsize HNSW, NSG, Vamana\\ đi theo cạnh\\ láng giềng};
+\node[draw=cPQ,fill=cPQ!10,rounded corners=3pt,minimum width=12.9cm,minimum height=0.55cm,font=\small] (z) at (5.3,-1.75)
+  {\textbf{Trục nén:} PQ kết hợp được với IVF (IVF-PQ) và đồ thị (DiskANN) \quad$\leftrightarrow$\quad bộ nhớ / độ chính xác};
+\node[draw=muted,fill=muted!10,rounded corners=3pt,minimum width=12.9cm,minimum height=0.55cm,font=\small] (d) at (5.3,-2.55)
+  {\textbf{Trục triển khai:} \; RAM \; · \; SSD \; · \; GPU \; · \; Phân tán (sharding, Spark)};
+\node[font=\scriptsize,color=muted] at (0,1.5){thất thế khi $d$ cao};
+\node[font=\scriptsize,color=muted] at (2.65,1.5){slide 5};
+\node[font=\scriptsize,color=muted] at (5.3,1.5){slide 6};
+\node[font=\scriptsize,color=muted] at (7.95,1.5){slide 7};
+\node[font=\scriptsize,color=muted] at (10.6,1.5){slide 8};
+\node[font=\scriptsize,color=muted,anchor=west] at (11.85,-2.55){slide 9};
+\end{tikzpicture}
+\end{frame}
+
+% ===== 5 =====
+\src{[R1] MMDS ch.3; [R3] Indyk \& Motwani 1998; [R4] Datar et al. 2004; [R5] Lv et al. 2007; [R23] Spark MLlib}
+\begin{frame}{Hashing: từ bài giảng tới thực tế}
+\begin{columns}[T]
+\column{0.55\textwidth}
+\begin{itemize}\setlength\itemsep{1pt}\small
+\item \textbf{LSH family:} $\Pr[h(p)=h(q)]$ cao khi $p,q$ gần, thấp khi xa [R3]
+\item \textbf{L2 (p-stable):} $h(v)=\left\lfloor\frac{a\cdot v+b}{w}\right\rfloor$, $a\sim\mathcal{N}(0,I)$ [R4]
+\item $K$ hash/bảng (tăng độ chọn lọc) $\times$ $L$ bảng (tăng recall) $\rightarrow$ hợp bucket $\rightarrow$ rerank
+\item \textbf{Multi-probe:} dò thêm bucket lân cận $\Rightarrow$ ít bảng hơn, ít RAM hơn [R5]
+\end{itemize}
+\vspace{-2pt}
+\begin{tikzpicture}
+\node[box=cIVF,text width=3.05cm,align=left,font=\scriptsize] (a){\textbf{Mạnh:} bảo đảm lý thuyết, không cần train, dễ phân tán --- Spark MLlib có sẵn LSH [R23]};
+\node[box=cLSH,text width=3.05cm,align=left,font=\scriptsize,right=0.2cm of a] {\textbf{Yếu:} trên vector dense thực tế cần nhiều bảng hoặc tập candidate lớn để đạt recall cao};
+\end{tikzpicture}
+\column{0.43\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.9]
+\draw[-{Stealth},thick,cLSH] (-0.2,0) -- (5.0,0) node[right,font=\scriptsize]{$a\cdot v$};
+\foreach \i in {0,1.2,2.4,3.6,4.8} \draw[cLSH] (\i,-0.12)--(\i,0.12);
+\foreach \i/\l in {0.6/0,1.8/1,3.0/2,4.2/3} \node[font=\tiny,cLSH] at (\i,-0.3){bucket \l};
+\draw[decorate,decoration={brace,amplitude=3pt,mirror},muted] (1.2,-0.5)--(2.4,-0.5) node[midway,below=2pt,font=\tiny]{$w$};
+\foreach \x/\y in {0.4/1.8,0.9/2.6,1.5/1.5,1.9/2.3,2.1/3.1,3.1/2.0,3.5/2.8,4.3/1.6,0.6/3.2,4.1/3.3}{
+  \node[pt] (p) at (\x,\y){}; \draw[muted!40,dashed] (\x,\y)--(\x,0);}
+\node[q] at (1.7,1.95){}; \draw[red!50,dashed] (1.7,1.95)--(1.7,0);
+\fill[cLSH,opacity=0.15] (1.2,0.15) rectangle (2.4,3.5);
+\node[font=\tiny,cLSH,align=center] at (1.8,3.75){candidate của $q$};
+\end{tikzpicture}\\[2pt]
+{\scriptsize\color{muted} Một hàm hash: chiếu ngẫu nhiên rồi chia đoạn}
+\end{columns}
+\end{frame}
+
+% ===== 6 =====
+\src{[R8] Jégou et al. 2011; [R24] Faiss wiki}
+\begin{frame}{Phân vùng: Inverted File (IVF)}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.92]
+\clip (0,0) rectangle (5.4,4.2);
+% các tâm cụm
+\foreach \n/\x/\y in {A/0.9/0.9,B/2.6/0.7,C/4.4/1.0,D/1.0/3.1,E/2.7/2.2,F/4.5/3.2,G/2.6/3.9}
+  \coordinate (\n) at (\x,\y);
+% vùng Voronoi chính xác của 7 tâm (tính bằng script)
+\fill[cIVF!20] (2.04,3.01) -- (1.49,1.98) -- (1.83,1.50) -- (3.41,1.40) -- (3.92,2.12) -- (3.38,3.09) -- cycle;
+\fill[cIVF!20] (1.66,0.00) -- (3.64,0.00) -- (3.41,1.40) -- (1.83,1.50) -- cycle;
+\draw[cIVF!70,thick,line join=round] (0.00,0.00) -- (1.66,0.00) -- (1.83,1.50) -- (1.49,1.98) -- (0.00,2.04) -- cycle;
+\draw[cIVF!70,thick,line join=round] (1.66,0.00) -- (3.64,0.00) -- (3.41,1.40) -- (1.83,1.50) -- cycle;
+\draw[cIVF!70,thick,line join=round] (3.64,0.00) -- (5.40,0.00) -- (5.40,2.06) -- (3.92,2.12) -- (3.41,1.40) -- cycle;
+\draw[cIVF!70,thick,line join=round] (1.45,4.20) -- (0.00,4.20) -- (0.00,2.04) -- (1.49,1.98) -- (2.04,3.01) -- cycle;
+\draw[cIVF!70,thick,line join=round] (2.04,3.01) -- (1.49,1.98) -- (1.83,1.50) -- (3.41,1.40) -- (3.92,2.12) -- (3.38,3.09) -- cycle;
+\draw[cIVF!70,thick,line join=round] (5.40,2.06) -- (5.40,4.20) -- (3.79,4.20) -- (3.38,3.09) -- (3.92,2.12) -- cycle;
+\draw[cIVF!70,thick,line join=round] (3.79,4.20) -- (1.45,4.20) -- (2.04,3.01) -- (3.38,3.09) -- cycle;
+\foreach \x/\y in {0.4/0.5,1.2/1.4,0.7/1.6,2.2/0.3,3.0/1.2,2.1/1.1,4.0/0.4,4.9/1.5,3.9/1.4,0.5/2.7,1.3/3.6,0.3/3.8,2.3/2.1,3.2/2.6,2.2/2.7,4.1/2.6,5.0/3.7,4.2/3.8,2.0/3.6,2.9/3.8,3.1/1.9,2.0/1.6,3.3/0.5}
+  \node[pt] at (\x,\y){};
+\foreach \n in {A,B,C,D,E,F,G} \node[draw=cIVF,fill=white,thick,inner sep=1.6pt,diamond] at (\n){};
+\node[q] at (2.85,1.75){};
+\end{tikzpicture}\\
+{\scriptsize\color{muted}$\diamond$ tâm cụm (k-means) · vùng tô: nprobe $=2$}
+\column{0.48\textwidth}
+\begin{enumerate}\setlength\itemsep{4pt}
+\item \textbf{Train:} k-means $\rightarrow$ \hl{nlist} tâm cụm
+\item \textbf{Add:} mỗi vector vào danh sách (inverted list) của tâm gần nhất
+\item \textbf{Search:} tìm \hl{nprobe} tâm gần $q$ nhất, chỉ quét các list đó
+\end{enumerate}
+\vspace{4pt}
+{\small Chi phí $\approx \underbrace{\text{nlist}\cdot d}_{\text{chọn cụm}} + \underbrace{\text{nprobe}\cdot\tfrac{N}{\text{nlist}}\cdot d}_{\text{quét list}}$}
+\vspace{6pt}
+\begin{itemize}\small
+\item nprobe $\uparrow$ $\Rightarrow$ recall $\uparrow$, tốc độ $\downarrow$
+\item Lỗi điển hình: láng giềng nằm bên kia biên cụm
+\item Build nhanh, list dễ đặt trên nhiều máy, \textbf{dễ ghép với nén} $\rightarrow$
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ===== 7 =====
+\src{[R8] Jégou et al. 2011; [R10] Ge et al. 2013; [R12] Guo et al. 2020}
+\begin{frame}{Nén vector: Product Quantization (PQ)}
+\centering
+\begin{tikzpicture}[x=0.75cm]
+\foreach \i in {0,...,15} \draw[fill=cPQ!10,draw=cPQ!60] (\i,0) rectangle (\i+1,0.45);
+\node[anchor=east,font=\small] at (-0.2,0.22){$x\in\mathbb{R}^{128}$ (512 B)};
+\foreach \j in {0,...,7}{
+  \draw[decorate,decoration={brace,amplitude=3pt},cPQ] (2*\j+0.05,0.55)--(2*\j+1.95,0.55);
+  \draw[-{Stealth},cPQ] (2*\j+1,-0.05)--(2*\j+1,-0.6);
+  \node[draw=cPQ,fill=cPQ!25,minimum width=1.3cm,minimum height=0.42cm,font=\scriptsize] at (2*\j+1,-0.85){\pgfmathparse{int(mod(37*\j+11,256))}\pgfmathresult};}
+\node[font=\scriptsize,cPQ] at (8,0.95){$m=8$ sub-vector, mỗi phần 16 chiều $\rightarrow$ tâm gần nhất trong bộ 256 tâm riêng};
+\node[anchor=east,font=\small] at (-0.2,-0.85){mã PQ (8 B)};
+\end{tikzpicture}
+
+\vspace{0.1cm}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\small
+\begin{tabular}{lrr}
+\toprule
+Biểu diễn & B/vector & $10^9$ vector\\
+\midrule
+float32 & 512 & 512 GB\\
+PQ $m{=}64$ & 64 & 64 GB\\
+PQ $m{=}16$ & 16 & 16 GB\\
+PQ $m{=}8$ & 8 & 8 GB\\
+\bottomrule
+\end{tabular}\\[2pt]
+{\scriptsize\color{muted}chưa tính ID và cấu trúc index}
+\column{0.56\textwidth}
+\begin{itemize}\setlength\itemsep{1pt}\footnotesize
+\item \textbf{ADC:} tính trước bảng $m\times256$ khoảng cách từ $q$ tới các tâm; khoảng cách tới một mã $=$ tổng $m$ lần tra bảng
+\item \textbf{IVF-PQ (IVFADC):} IVF chọn cụm, PQ mã hóa phần dư [R8]
+\item \textbf{OPQ:} học phép xoay trước khi chia [R10]; \textbf{ScaNN:} loss bất đẳng hướng cho inner product [R12]
+\item Cái giá: khoảng cách xấp xỉ $\Rightarrow$ lấy dư candidate rồi \hl{rerank} bằng vector gốc
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ===== 8 =====
+\src{[R13] Malkov \& Yashunin; [R14] Fu et al. 2019; [R15] Wang et al. 2021; [R20] ANN-Benchmarks}
+\begin{frame}{Đồ thị lân cận: HNSW và hậu duệ}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\centering
+\begin{tikzpicture}[yscale=0.95,lay/.style={draw=cHNSW!50,fill=cHNSW!6,thick},
+  n/.style={circle,fill=cHNSW!70,inner sep=0pt,minimum size=4pt}]
+% Tầng 2
+\draw[lay] (0,3.4) ellipse (2.6 and 0.45);
+\node[font=\tiny,cHNSW,anchor=west] at (2.65,3.4){tầng 2};
+\node[n] (a2) at (-1.6,3.45){}; \node[n] (b2) at (1.3,3.35){};
+\draw[cHNSW!60] (a2)--(b2);
+% Tầng 1
+\draw[lay] (0,2.0) ellipse (2.6 and 0.5);
+\node[font=\tiny,cHNSW,anchor=west] at (2.65,2.0){tầng 1};
+\foreach \n/\x/\y in {a1/-1.6/2.05,c1/-0.5/1.8,b1/1.3/1.95,d1/0.4/2.25,e1/2.0/2.1}\node[n] (\n) at (\x,\y){};
+\draw[cHNSW!60] (a1)--(c1)--(d1)--(b1)--(e1) (a1)--(d1) (c1)--(b1);
+% Tầng 0
+\draw[lay] (0,0.5) ellipse (2.6 and 0.6);
+\node[font=\tiny,cHNSW,anchor=west] at (2.65,0.5){tầng 0 (mọi điểm)};
+\foreach \n/\x/\y in {a0/-1.6/0.55,c0/-0.5/0.3,b0/1.3/0.45,d0/0.4/0.75,e0/2.0/0.6,f0/-1.1/0.85,g0/-2.1/0.3,h0/0.9/0.1,i0/1.7/0.95,j0/-0.1/0.05,k0/0.7/0.5}\node[n] (\n) at (\x,\y){};
+\draw[cHNSW!40] (g0)--(a0)--(f0)--(d0)--(i0)--(e0)--(b0)--(h0)--(j0)--(c0)--(a0) (c0)--(d0) (k0)--(b0) (k0)--(d0) (k0)--(h0) (f0)--(c0) (j0)--(k0);
+\foreach \x in {a,b} \draw[densely dotted,muted] (\x2)--(\x1);
+\foreach \x in {a,b,c,d,e} \draw[densely dotted,muted] (\x1)--(\x0);
+\node[q] (Q) at (1.05,0.62){};
+\draw[-{Stealth},red!75!black,very thick] (a2)--(b2);
+\draw[-{Stealth},red!75!black,very thick] (b2)--(b1);
+\draw[-{Stealth},red!75!black,very thick] (b1)--(b0);
+\draw[-{Stealth},red!75!black,very thick] (b0)--(k0);
+\node[font=\tiny,red!70!black,anchor=east] at (a2.west){điểm vào};
+\end{tikzpicture}\\
+{\scriptsize\color{muted}Greedy search: nhảy xa ở tầng thưa, tìm mịn ở tầng 0}
+\column{0.48\textwidth}
+\begin{itemize}\setlength\itemsep{3pt}\small
+\item Mỗi điểm nối tới các láng giềng; tìm kiếm = đi tới láng giềng gần $q$ hơn
+\item \textbf{HNSW} [R13]: nhiều tầng như skip list
+  \begin{itemize}\scriptsize
+  \item \texttt{M}: số cạnh/điểm · \texttt{efConstruction}: chất lượng build
+  \item \texttt{efSearch} $\uparrow$ $\Rightarrow$ recall $\uparrow$, tốc độ $\downarrow$
+  \end{itemize}
+\item \textbf{NSG} [R14], \textbf{Vamana} [R16]: một tầng, cắt cạnh có quy tắc $\Rightarrow$ bậc thấp, ít RAM
+\end{itemize}
+\vspace{2pt}
+\begin{tikzpicture}
+\node[box=cIVF,text width=2.75cm,align=left,font=\scriptsize] (a){\textbf{Mạnh:} thường ở biên tốt nhất recall--QPS khi dữ liệu vừa RAM [R15, R20]};
+\node[box=cLSH,text width=2.75cm,align=left,font=\scriptsize,right=0.15cm of a]{\textbf{Yếu:} build lâu; thêm $\approx 2M\times4$ B cạnh/vector; xóa khó; khó chia shard};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ===== 9 =====
+\src{[R2]; [R16] DiskANN; [R17] Johnson et al.; [R19] Milvus; [R21]; [R22]; [R23] Spark}
+\begin{frame}{Khi dữ liệu vượt quá RAM}
+\centering
+\begin{tikzpicture}
+% --- SSD
+\node[col=cHNSW] (c1) at (0,0){};
+\node[hd] at (0,-0.12){SSD --- DiskANN [R16]};
+\node[draw=cPQ,fill=cPQ!18,minimum width=3.4cm,minimum height=0.42cm,font=\tiny] (r) at (0,-0.95){RAM: mã PQ ngắn của mọi vector};
+\node[draw=cHNSW,fill=cHNSW!15,minimum width=3.4cm,minimum height=0.42cm,font=\tiny] (d) at (0,-1.65){SSD: đồ thị Vamana + vector gốc};
+\draw[{Stealth}-{Stealth},muted] (r)--(d);
+\node[tx] at (0,-2.05){$\bullet$ Mã PQ dẫn đường; mỗi bước chỉ đọc vài khối SSD\\[2pt]$\bullet$ \textbf{$\sim$1 tỷ vector trên một máy}\\[2pt]$\bullet$ FreshDiskANN: chèn/xóa liên tục [R22]};
+% --- GPU
+\node[col=cLSH] (c2) at (4.2,0){};
+\node[hd] at (4.2,-0.12){GPU --- Faiss [R17]};
+\foreach \i in {0,...,11}\foreach \j in {0,...,2}\fill[cLSH!55] (4.2-1.75+\i*0.295,-1.85+\j*0.27) rectangle ++(0.22,0.18);
+\node[tx] at (4.2,-2.05){$\bullet$ Hàng nghìn luồng cho brute force và IVF-PQ\\[2pt]$\bullet$ Chọn top-$k$ (k-selection) ngay trên GPU\\[2pt]$\bullet$ Giới hạn bộ nhớ GPU $\Rightarrow$ nén hoặc nhiều GPU};
+% --- Distributed
+\node[col=cIVF] (c3) at (8.4,0){};
+\node[hd] at (8.4,-0.12){Phân tán [R2, R19, R23]};
+\node[draw=ink,fill=white,font=\tiny,inner sep=2pt] (qq) at (8.4,-0.8){query $\rightarrow$ gộp top-$k$};
+\foreach \i/\x in {0/-1.3,1/0,2/1.3}{\node[draw=cIVF,fill=cIVF!18,font=\tiny,minimum width=0.95cm,minimum height=0.38cm] (s\i) at (8.4+\x,-1.65){shard \i}; \draw[{Stealth}-{Stealth},muted] (qq)--(s\i);}
+\node[tx] at (8.4,-2.05){$\bullet$ Mỗi shard một index; scatter--gather (Milvus)\\[2pt]$\bullet$ LSH join tương tự trên Spark\\[2pt]$\bullet$ [R2]: quantization động theo query + chỉ mục phân tán};
+\end{tikzpicture}
+
+\vspace{0.12cm}
+{\scriptsize\color{muted}NeurIPS'21 big-ann-benchmarks: các track theo giới hạn phần cứng trên tập 1 tỷ vector [R21]}
+\end{frame}
+
+% ===== 10 =====
+\src{[R18] Faiss; [R12] ScaNN; [R19] Milvus; [R25] pgvector, Elasticsearch}
+\begin{frame}{Hệ sinh thái: thư viện và vector database}
+\vspace{0.2cm}
+\begin{columns}[T]
+\column{0.47\textwidth}
+\begin{tikzpicture}
+\node[box=cHNSW,text width=5.6cm,align=left,minimum height=4.1cm]{
+{\bfseries Thư viện} \scriptsize(nhúng trong tiến trình)\\[4pt]\small
+$\bullet$ \textbf{Faiss}: Flat, IVF, PQ, HNSW, GPU\\
+$\bullet$ \textbf{hnswlib}: HNSW gốc\\
+$\bullet$ \textbf{ScaNN}: lượng tử hóa bất đẳng hướng\\
+$\bullet$ \textbf{Annoy}: rừng cây chiếu ngẫu nhiên\\
+$\bullet$ \textbf{DiskANN}: đồ thị trên SSD\\[4pt]
+\scriptsize\color{muted}Tự lo lưu trữ, cập nhật, phân tán};
+\end{tikzpicture}
+\column{0.5\textwidth}
+\begin{tikzpicture}
+\node[box=cIVF,text width=5.9cm,align=left,minimum height=4.1cm]{
+{\bfseries Vector DB / search engine} \scriptsize(dịch vụ)\\[4pt]\small
+$\bullet$ \textbf{Milvus}: nhiều loại index, sharding [R19]\\
+$\bullet$ \textbf{Qdrant, Weaviate}: HNSW + lọc thuộc tính\\
+$\bullet$ \textbf{pgvector}: IVFFlat, HNSW trong PostgreSQL\\
+$\bullet$ \textbf{Elasticsearch/OpenSearch}: kNN dựa trên HNSW của Lucene\\[4pt]
+\scriptsize\color{muted}Thêm: lưu bền, CRUD, filter, replica, sharding};
+\end{tikzpicture}
+\end{columns}
+\vspace{0.3cm}
+\begin{center}\small Lõi của các hệ thống này chính là các họ \hl{IVF / PQ / đồ thị} vừa trình bày.\end{center}
+\end{frame}
+
+% ===== 11 =====
+\src{[R20] ANN-Benchmarks; [R26] báo cáo mini-project: bảng = run reference (§3), dòng cuối = run bổ sung (§7.4)}
+\begin{frame}{Đọc benchmark ANN thế nào?}
+\begin{columns}[T]
+\column{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.78]
+\draw[-{Stealth}] (0,0)--(4.6,0) node[below left,font=\scriptsize]{Recall@10 $\rightarrow$};
+\draw[-{Stealth}] (0,0)--(0,3.6) node[above,font=\scriptsize,align=center]{QPS (log)};
+\draw[cHNSW,very thick] (0.6,3.2) .. controls (2.8,3.0) and (3.8,2.3) .. (4.3,1.2) node[right,font=\tiny]{A};
+\draw[cIVF,very thick] (0.6,2.4) .. controls (2.5,2.3) and (3.8,1.6) .. (4.35,0.75) node[right,font=\tiny]{B};
+\draw[cLSH,very thick] (0.6,1.2) .. controls (2.0,1.0) and (3.2,0.6) .. (4.1,0.25) node[right,font=\tiny]{C};
+\draw[dashed,muted] (3.6,0)--(3.6,3.4) node[above,font=\tiny]{recall mục tiêu};
+\foreach \y/\c in {2.42/cHNSW,1.62/cIVF,0.56/cLSH} \fill[\c] (3.6,\y) circle (2.2pt);
+\end{tikzpicture}\\
+{\tiny\color{muted} Minh họa: mỗi đường = một phương pháp khi quét tham số\par}
+\vspace{2pt}
+\begin{enumerate}\scriptsize\setlength\itemsep{0pt}
+\item So tại \textbf{cùng recall}, không so một con số QPS
+\item Batch throughput $\neq$ latency từng query
+\item Kèm \textbf{build time} và \textbf{bộ nhớ}, ghi rõ phần cứng
+\end{enumerate}
+\column{0.56\textwidth}
+\begin{tikzpicture}
+\node[draw=muted,fill=soft,rounded corners=4pt,text width=6.9cm,align=left,inner sep=5pt]{
+\tiny\textbf{\scriptsize Ví dụ từ mini-project của nhóm} --- SIFT1M ($N=10^6$), 1 CPU 1 luồng, 256 query, cấu hình chọn cho Recall@10 $\ge 0{,}95$, batch throughput\\[2pt]
+\scriptsize\setlength\tabcolsep{4pt}
+\begin{tabular}{lrrr}
+\toprule
+ & Recall@10 & QPS & Build (s)\\
+\midrule
+{\color{cExact}Exact (NumPy f64)} & 1,00000 & 22,12 & 2,05\\
+{\color{cLSH}LSH} & 0,96016 & 2,25 & 111,92\\
+{\color{cHNSW}HNSW} & 0,96328 & 2.815,97 & 360,51\\
+{\color{cIVF}IVF-Flat} & 0,99453 & 227,38 & 24,01\\
+\bottomrule
+\end{tabular}\\[3pt]
+\tiny\baselineskip=8pt HNSW nhanh nhất nhưng build lâu nhất; ở $N=10^4$ vét cạn lại nhanh hơn.\\[2pt]
+\textbf{Run bổ sung:} so với vét cạn Faiss float32, HNSW 1M chỉ còn nhanh $\approx$20$\times$ (thay vì 127$\times$), IVF-Flat 1,1--1,6$\times$ $\Rightarrow$ \textbf{baseline quyết định speedup}.\par};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ===== 12 =====
+\src{tổng hợp từ [R18], [R24], [R20], [R16], [R19]}
+\begin{frame}{Chọn phương pháp nào?}
+\centering
+\begin{tikzpicture}[
+  d/.style={draw=ink,fill=soft,rounded corners=3pt,font=\scriptsize\bfseries,align=center,inner sep=4pt},
+  a/.style={-{Stealth},muted,thick},
+  l/.style={font=\tiny,muted,midway,fill=white,inner sep=1pt}]
+\node[d] (n) at (0,0){$N$ nhỏ hoặc cần\\ chính xác tuyệt đối?};
+\node[r=cExact] (ex) at (-4.6,-1.35){\textbf{Brute force}\\ BLAS / GPU};
+\node[d] (ram) at (0,-1.35){Vừa RAM\\ một máy?};
+\node[d] (upd) at (-3.0,-2.85){Ưu tiên build nhanh /\\ dữ liệu đổi thường xuyên?};
+\node[r=cIVF] (ivf) at (-5.3,-4.3){\textbf{IVF-Flat}};
+\node[r=cHNSW] (hn) at (-2.2,-4.3){\textbf{Đồ thị (HNSW)}\\ recall--QPS cao};
+\node[d] (one) at (3.0,-2.85){Một máy là đủ?};
+\node[r=cPQ] (pq) at (1.6,-4.3){\textbf{IVF-PQ} (nén)\\ hoặc \textbf{DiskANN} (SSD)};
+\node[r=cIVF] (db) at (4.6,-4.3){\textbf{Vector DB} sharding\\ (CRUD, filter, HA)};
+\node[r=cLSH,text width=3.2cm] (sp) at (4.6,-0.55){Join tương tự theo batch trên cluster sẵn có $\Rightarrow$ \textbf{LSH trên Spark}};
+\draw[a] (n)--(ex) node[l]{có};
+\draw[a] (n)--(ram) node[l]{không};
+\draw[a] (ram)--(upd) node[l]{có};
+\draw[a] (ram)--(one) node[l]{không};
+\draw[a] (upd)--(ivf) node[l]{có};
+\draw[a] (upd)--(hn) node[l]{không};
+\draw[a] (one)--(pq) node[l]{có};
+\draw[a] (one)--(db) node[l]{không};
+\end{tikzpicture}\\[2pt]
+{\scriptsize\color{muted}Gợi ý tổng hợp từ tài liệu --- cấu hình cuối cùng luôn phải đo trên dữ liệu và workload thật.}
+\end{frame}
+
+% ===== 13 =====
+\src{[R21] big-ann-benchmarks; [R22] FreshDiskANN; [R3], [R13]}
+\begin{frame}{Vấn đề còn mở}
+\vspace{0.3cm}
+\begin{columns}[T]
+\column{0.49\textwidth}
+\begin{itemize}\setlength\itemsep{8pt}
+\item \textbf{Filtered ANN:} ``ảnh giống, nhưng chỉ trong danh mục giày'' --- bộ lọc làm đứt đường đi trên đồ thị
+\item \textbf{Cập nhật / xóa liên tục:} chỉ mục đồ thị khó sửa tại chỗ [R22]
+\item \textbf{Embedding nhiều chiều} (768--1536) và inner product cho RAG
+\end{itemize}
+\column{0.49\textwidth}
+\begin{itemize}\setlength\itemsep{8pt}
+\item \textbf{Lý thuyết vs thực tế:} LSH có bảo đảm xác suất [R3]; đồ thị chạy tốt nhưng bảo đảm yếu hơn
+\item \textbf{Đánh giá công bằng:} phần cứng, batch vs latency, chi phí build --- lý do big-ann-benchmarks chia track [R21]
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ===== 14 =====
+\nosrc
+\begin{frame}{Kết luận}
+\vspace{0.3cm}
+\begin{tikzpicture}
+\node[box=accent,text width=12.6cm,align=left] (a){\textbf{1.} ANN đổi một phần độ chính xác lấy tốc độ; đánh giá bằng \hl{đường recall--QPS} cùng \textbf{build time} và \textbf{bộ nhớ}.};
+\node[box=cIVF,text width=12.6cm,align=left,below=0.3cm of a] (b){\textbf{2.} Không có phương pháp tốt nhất: hashing (lý thuyết, phân tán) · IVF (build nhanh, ghép nén) · PQ (bộ nhớ) · đồ thị (recall--tốc độ trong RAM).};
+\node[box=cPQ,text width=12.6cm,align=left,below=0.3cm of b] (c){\textbf{3.} Ở quy mô Big Data, \textbf{bộ nhớ} quyết định thiết kế: nén, SSD, GPU, sharding.};
+\end{tikzpicture}
+\vfill
+\begin{center}{\large Cảm ơn thầy và các bạn!}\\[3pt]{\scriptsize\color{muted}Danh mục tài liệu đầy đủ: slide tiếp theo và tài liệu đi kèm.}\end{center}
+\end{frame}
+
+% ===== Tài liệu =====
+\nosrc
+\begin{frame}[allowframebreaks]{Tài liệu tham khảo}
+\tiny
+\begin{enumerate}\setlength\itemsep{0pt}
+\item[{[R1]}] J. Leskovec, A. Rajaraman, J. D. Ullman. \emph{Mining of Massive Datasets}, ch.~3. infolab.stanford.edu/\textasciitilde ullman/mmds/ch3a.pdf
+\item[{[R2]}] \emph{High-dimensional similarity searches using query driven dynamic quantization and distributed indexing}. PMC7453591. (bổ sung tác giả/venue sau khi đọc)
+\item[{[R3]}] P. Indyk, R. Motwani. Approximate nearest neighbors: towards removing the curse of dimensionality. STOC 1998.
+\item[{[R4]}] M. Datar, N. Immorlica, P. Indyk, V. S. Mirrokni. Locality-sensitive hashing scheme based on p-stable distributions. SoCG 2004.
+\item[{[R5]}] Q. Lv, W. Josephson, Z. Wang, M. Charikar, K. Li. Multi-probe LSH. VLDB 2007.
+\item[{[R6]}] K. Beyer, J. Goldstein, R. Ramakrishnan, U. Shaft. When is ``nearest neighbor'' meaningful? ICDT 1999.
+\item[{[R7]}] R. Weber, H.-J. Schek, S. Blott. A quantitative analysis and performance study for similarity-search methods in high-dimensional spaces. VLDB 1998.
+\item[{[R8]}] H. Jégou, M. Douze, C. Schmid. Product quantization for nearest neighbor search. IEEE TPAMI 33(1), 2011.
+\item[{[R9]}] H. Jégou, R. Tavenard, M. Douze, L. Amsaleg. Searching in one billion vectors: re-rank with source coding. ICASSP 2011.
+\item[{[R10]}] T. Ge, K. He, Q. Ke, J. Sun. Optimized product quantization for approximate nearest neighbor search. CVPR 2013.
+\item[{[R11]}] A. Babenko, V. Lempitsky. The inverted multi-index. CVPR 2012.
+\item[{[R12]}] R. Guo et al. Accelerating large-scale inference with anisotropic vector quantization. ICML 2020.
+\item[{[R13]}] Yu. A. Malkov, D. A. Yashunin. Efficient and robust ANN search using Hierarchical Navigable Small World graphs. IEEE TPAMI; arXiv:1603.09320.
+\item[{[R14]}] C. Fu, C. Xiang, C. Wang, D. Cai. Fast ANN search with the navigating spreading-out graph. PVLDB 12(5), 2019.
+\item[{[R15]}] M. Wang, X. Xu, Q. Yue, Y. Wang. A comprehensive survey and experimental comparison of graph-based ANN search. PVLDB 14(11), 2021.
+\item[{[R16]}] S. J. Subramanya, F. Devvrit, R. Kadekodi, R. Krishnaswamy, H. V. Simhadri. DiskANN: Fast accurate billion-point nearest neighbor search on a single node. NeurIPS 2019.
+\item[{[R17]}] J. Johnson, M. Douze, H. Jégou. Billion-scale similarity search with GPUs. IEEE Transactions on Big Data; arXiv:1702.08734.
+\item[{[R18]}] M. Douze et al. The Faiss library. arXiv:2401.08281, 2024.
+\item[{[R19]}] J. Wang et al. Milvus: A purpose-built vector data management system. SIGMOD 2021.
+\item[{[R20]}] M. Aumüller, E. Bernhardsson, A. Faithfull. ANN-Benchmarks. Information Systems 87, 2020.
+\item[{[R21]}] H. V. Simhadri et al. Results of the NeurIPS'21 challenge on billion-scale ANN search. PMLR 176, 2022.
+\item[{[R22]}] A. Singh, S. J. Subramanya, R. Krishnaswamy, H. V. Simhadri. FreshDiskANN. arXiv:2105.09613, 2021.
+\item[{[R23]}] Apache Spark MLlib --- Locality Sensitive Hashing. spark.apache.org/docs/latest/ml-features.html
+\item[{[R24]}] Faiss wiki --- Faiss indexes; Guidelines to choose an index. github.com/facebookresearch/faiss/wiki
+\item[{[R25]}] pgvector (github.com/pgvector/pgvector); Elasticsearch kNN search documentation.
+\item[{[R26]}] Nhóm CO5135. Benchmark SIFT1M reference artifacts, 02/12/2026 (mini-project).
+\end{enumerate}
+\end{frame}
+
+\end{document}

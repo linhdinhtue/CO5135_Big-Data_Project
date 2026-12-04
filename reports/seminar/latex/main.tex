@@ -1,0 +1,387 @@
+% Tài liệu seminar CO5135. Biên dịch: xelatex main.tex (2 lần) -> đổi tên seminar_document.pdf
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{TeX Gyre Heros}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,enumitem,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={ANN Search at Scale -- Seminar CO5135},pdfauthor={Dinh Thi Thu Thuy; Dinh Truong Tue Linh}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\contentsname}{Mục lục}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+{\large ĐẠI HỌC BÁCH KHOA -- ĐHQG TP. HỒ CHÍ MINH\par}
+\vspace{0.4cm}
+{\large CO5135 -- BIG DATA · SEMINAR\par}
+\vspace{1.6cm}
+{\Huge\bfseries Approximate Nearest Neighbor\\[4pt] Search at Scale\par}
+\vspace{0.4cm}
+{\Large Hashing, Partitioning, Quantization, Graphs\\ và khi dữ liệu vượt quá RAM\par}
+\vspace{0.6cm}
+{\large Tài liệu tổng quan đi kèm seminar\\ Topic 13: \emph{Finding similar high-dimensional items for big data sets}\par}
+\vspace{1cm}
+\begin{tabular}{ll}
+Đinh Thị Thu Thủy & 2570508\\
+Đinh Trương Tuệ Linh & 2570441
+\end{tabular}\par
+\vspace{1cm}
+\begin{minipage}{0.9\textwidth}
+\textbf{Tóm tắt.} Tài liệu khảo sát các họ phương pháp tìm kiếm láng giềng gần
+đúng (ANN) cho vector nhiều chiều ở quy mô lớn: hashing, phân vùng (inverted file),
+lượng tử hóa (product quantization) và đồ thị lân cận, cùng các cách triển khai khi
+dữ liệu vượt quá bộ nhớ của một máy: SSD, GPU và phân tán. Với mỗi họ, chúng tôi nêu
+cơ chế, tham số điều khiển đánh đổi, ưu nhược điểm và nguồn gốc. Tài liệu kết thúc
+bằng hướng dẫn đọc benchmark, gợi ý chọn phương pháp theo điều kiện triển khai và
+các vấn đề còn mở. Đây là bài tổng hợp tài liệu; các phương pháp không do nhóm đề xuất.
+Một ví dụ nhỏ từ mini-project của nhóm (mục~\ref{sec:eval}) được gắn nhãn riêng là
+thực nghiệm nhóm.
+\end{minipage}
+\vfill
+{\small 12/2026\par}
+\end{titlepage}
+
+\tableofcontents
+\vspace{0.4cm}
+\noindent\fbox{\parbox{0.96\textwidth}{\small\textbf{Trạng thái nguồn (bản nháp 04/12/2026).}
+Danh mục tài liệu được soạn trước khi đọc toàn văn. Trước khi nộp, mỗi trích dẫn
+phải được đối chiếu với bản chính thức theo \code{docs/seminar/reading-matrix.md};
+câu nào chưa đối chiếu được thì sửa hoặc bỏ. Các con số trích từ paper được giữ ở
+mức định tính cho tới khi kiểm tra.}}
+\newpage
+
+% ====================================================================
+\section{Giới thiệu}
+Tìm các đối tượng tương tự là một trong những thao tác cơ bản trên dữ liệu lớn:
+loại bản trùng, gợi ý sản phẩm, tìm ảnh, và gần đây là truy xuất ngữ cảnh cho mô
+hình ngôn ngữ (retrieval-augmented generation, RAG). Bài giảng \emph{Finding Similar
+Items} của môn học trình bày shingling, MinHash và locality-sensitive hashing
+(LSH) cho dữ liệu dạng tập hợp~\cite{mmds}. Seminar này mở rộng sang trường hợp phổ
+biến hiện nay: đối tượng được biểu diễn bằng \emph{vector dày đặc nhiều chiều}
+(embedding), số lượng từ hàng triệu tới hàng tỷ.
+
+\textbf{Câu hỏi dẫn dắt.} Có những họ phương pháp nào giải bài toán tìm vector
+tương tự ở quy mô lớn, mỗi họ đánh đổi điều gì, và nên chọn chúng theo điều kiện nào?
+
+\textbf{Phạm vi.} Chúng tôi tập trung vào tìm $k$ láng giềng gần nhất theo khoảng
+cách Euclid hoặc tích vô hướng trên dữ liệu tĩnh, rồi mở rộng sang các vấn đề hệ
+thống (bộ nhớ, SSD, GPU, phân tán, cập nhật). Chúng tôi không đi sâu vào chứng minh
+lý thuyết; chi tiết nằm trong các tài liệu gốc được dẫn.
+
+% ====================================================================
+\section{Bài toán và độ đo chất lượng}
+Cho tập $X=\{x_1,\dots,x_N\}\subset\mathbb{R}^d$ và query $q$. Bài toán $k$-NN tìm
+tập $S^*(q)$ gồm $k$ phần tử của $X$ có khoảng cách $\|q-x\|_2$ nhỏ nhất (hoặc tích vô
+hướng $\langle q,x\rangle$ lớn nhất; cosine tương đương tích vô hướng trên vector đã
+chuẩn hóa). Lời giải chính xác có chi phí $O(Nd)$ mỗi query nếu không có chỉ mục.
+
+Tìm kiếm láng giềng gần đúng (approximate nearest neighbor, ANN) chấp nhận trả về
+tập $S(q)$ khác $S^*(q)$ để giảm chi phí. Về lý thuyết, Indyk và Motwani định nghĩa
+bài toán $c$-ANN: trả về điểm có khoảng cách không quá $c$ lần khoảng cách gần nhất~\cite{im98}.
+Trong thực nghiệm, chất lượng thường được đo bằng
+\[
+\text{Recall@}k=\frac{|S(q)\cap S^*(q)|}{k},
+\]
+lấy trung bình trên tập query. Recall@10 $=0{,}95$ nghĩa là trung bình 9,5 trên 10
+kết quả trả về thuộc 10 láng giềng thật. Hiệu năng được đo bằng throughput (query/giây,
+QPS) hoặc độ trễ từng query, kèm thời gian xây chỉ mục và bộ nhớ~\cite{annbench}.
+
+% ====================================================================
+\section{Vì sao khó ở quy mô lớn?}
+\label{sec:hard}
+\textbf{Chi phí tính toán.} Quét toàn bộ cần $N\cdot d$ phép nhân-cộng mỗi query.
+Với $N=10^9$ và $d=128$, con số là $1{,}28\cdot10^{11}$ cho \emph{một} query, trong khi
+hệ thống thực thường phải phục vụ hàng nghìn query mỗi giây.
+
+\textbf{Lời nguyền số chiều.} Beyer và cộng sự chỉ ra rằng dưới những điều kiện khá
+rộng về phân phối dữ liệu, khi số chiều tăng, tỉ lệ giữa khoảng cách xa nhất và gần
+nhất tới một query tiến về~1~\cite{beyer99}: các điểm trở nên ``gần như cách đều''.
+Weber và cộng sự phân tích rằng các cấu trúc chia không gian (cây R, KD-tree\dots)
+khi đó phải duyệt phần lớn dữ liệu và thua quét tuần tự~\cite{weber98}. Đây là lý do
+các phương pháp hiện đại từ bỏ yêu cầu chính xác.
+
+\textbf{Bức tường bộ nhớ.} Một tỷ vector 128 chiều dạng float32 chiếm
+$10^9\times128\times4$ B $=512$ GB; bộ SIFT1B dùng trong các benchmark tỷ vector có
+quy mô này~\cite{jegou11b}. Một kho embedding 768 chiều cho $10^8$ đoạn văn bản cũng
+chiếm khoảng 307 GB. Như vậy ở quy mô Big Data, câu hỏi không chỉ là thuật toán nào
+nhanh mà còn là \emph{làm sao để dữ liệu vừa bộ nhớ}: nén, đặt lên SSD, dùng GPU hay
+chia ra nhiều máy.
+
+% ====================================================================
+\section{Bản đồ các hướng giải}
+Chúng tôi xếp các phương pháp thành năm họ theo cơ chế giảm phạm vi tìm kiếm,
+tương tự cách phân loại trong các tổng quan gần đây~\cite{wang21,faiss24}:
+\begin{enumerate}
+\item \textbf{Cây} (KD-tree, rừng cây chiếu ngẫu nhiên như Annoy): chia đệ quy không gian; tốt ở số chiều thấp.
+\item \textbf{Hashing} (LSH): điểm gần nhau có xác suất cao rơi vào cùng bucket.
+\item \textbf{Phân vùng} (inverted file, IVF): phân cụm dữ liệu, chỉ tìm trong vài cụm.
+\item \textbf{Lượng tử hóa} (PQ, OPQ, ScaNN): nén vector thành mã ngắn, tính khoảng cách xấp xỉ.
+\item \textbf{Đồ thị lân cận} (HNSW, NSG, Vamana): đi theo cạnh nối các láng giềng.
+\end{enumerate}
+Các họ không loại trừ nhau. Lượng tử hóa là một \emph{trục nén} ghép được với phân
+vùng (IVF-PQ) hoặc đồ thị (DiskANN). Bên cạnh đó là \emph{trục triển khai}: chỉ mục
+nằm trong RAM, trên SSD, trên GPU hay phân tán trên nhiều máy. Bảng~\ref{tab:compare}
+tóm tắt các họ; các mục tiếp theo đi qua từng ô.
+
+\begin{table}[t]
+\centering\small
+\caption{So sánh định tính các họ phương pháp (bộ nhớ ví dụ cho vector SIFT 128 chiều float32 $=512$ B).}
+\label{tab:compare}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{1.75cm}LLLL}
+\toprule
+Họ & Tham số chính & Bộ nhớ/vector & Ưu điểm & Hạn chế\\
+\midrule
+Quét toàn bộ & -- & 512 B & Chính xác, đơn giản, tận dụng BLAS/GPU & Tuyến tính theo $N$\\
+Cây & số cây, kích thước lá & vector + nút & Tốt khi $d$ thấp & Suy biến khi $d$ cao~\cite{weber98}\\
+Hashing (LSH) & $L$ bảng, $K$ hash, $w$ & vector + $L$ bảng ID & Bảo đảm lý thuyết, không cần train, dễ phân tán & Nhiều bảng / candidate lớn trên dữ liệu dense\\
+IVF-Flat & nlist, nprobe & $\approx$512 B + ID & Build nhanh, dễ shard, ghép nén & Lỗi ở biên cụm; cần train k-means\\
+IVF-PQ & nlist, nprobe, $m$ & $m$ byte (vd. 8--64) & Nén 8--64 lần, vừa RAM ở quy mô tỷ & Khoảng cách xấp xỉ, cần rerank\\
+Đồ thị (HNSW) & $M$, efConstruction, efSearch & 512 B + cạnh & Recall--QPS tốt trong RAM & Build lâu, tốn RAM, xóa khó\\
+DiskANN & bậc $R$, $L$, độ dài mã PQ & RAM: mã PQ & Tỷ vector trên một máy & Phụ thuộc SSD, build lâu\\
+Phân tán & số shard, replica & chia theo shard & Mở rộng ngang, cập nhật, HA & Chi phí mạng, độ trễ đuôi\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ====================================================================
+\section{Hashing: locality-sensitive hashing}
+Một họ hàm băm $\mathcal{H}$ là \emph{locality-sensitive} nếu xác suất va chạm
+$\Pr[h(p)=h(q)]$ cao khi $p,q$ gần nhau và thấp khi xa nhau~\cite{im98}. Bài giảng đã
+trình bày trường hợp độ tương tự Jaccard với MinHash và kỹ thuật banding~\cite{mmds}.
+Với khoảng cách Euclid, Datar và cộng sự đề xuất hàm dựa trên phân phối $p$-stable~\cite{datar04}:
+\[
+h_{a,b}(v)=\left\lfloor\frac{a\cdot v+b}{w}\right\rfloor,\qquad a\sim\mathcal{N}(0,I_d),\; b\sim U[0,w).
+\]
+Ghép $K$ hàm thành một khóa làm bucket chọn lọc hơn; dùng $L$ bảng độc lập tăng xác
+suất tìm thấy láng giềng. Query lấy hợp các bucket rồi xếp hạng lại bằng khoảng cách
+thật. Multi-probe LSH dò thêm các bucket lân cận trong mỗi bảng để đạt cùng recall với
+ít bảng hơn, giảm bộ nhớ~\cite{lv07}.
+
+\textbf{Đánh giá.} Điểm mạnh của LSH là bảo đảm xác suất, không cần huấn luyện, chèn
+dữ liệu dễ và phân tán tự nhiên; Apache Spark MLlib cung cấp
+\code{BucketedRandomProjectionLSH} và \code{MinHashLSH} cho tìm láng giềng và join
+tương tự trên cluster~\cite{spark}. Điểm yếu là trên dữ liệu dense thực tế, để đạt recall
+cao thường cần nhiều bảng hoặc tập candidate lớn. Mini-project của nhóm quan sát đúng
+hiện tượng này với LSH single-probe trên SIFT1M (mục~\ref{sec:eval}).
+
+% ====================================================================
+\section{Phân vùng: inverted file (IVF)}
+IVF mượn ý tưởng chỉ mục ngược của tìm kiếm văn bản~\cite{jegou11}. Một \emph{coarse
+quantizer}, thường là k-means, chia không gian thành nlist ô Voronoi; mỗi vector được
+đưa vào danh sách của tâm gần nhất. Khi truy vấn, hệ thống tìm nprobe tâm gần $q$ nhất
+và chỉ quét các danh sách tương ứng. Chi phí xấp xỉ
+\[
+\underbrace{\text{nlist}\cdot d}_{\text{chọn cụm}}+\underbrace{\text{nprobe}\cdot\frac{N}{\text{nlist}}\cdot d}_{\text{quét danh sách}} .
+\]
+Tham số nprobe điều khiển trực tiếp đánh đổi recall--tốc độ. Lỗi điển hình xảy ra khi
+láng giềng thật nằm ở ô bên cạnh biên. Tài liệu Faiss đưa ra hướng dẫn chọn nlist theo
+$N$~\cite{faisswiki}. Inverted multi-index dùng coarse quantizer dạng tích để có
+phân vùng mịn hơn với chi phí thấp~\cite{babenko12}.
+
+\textbf{Đánh giá.} IVF build nhanh (chủ yếu là k-means), cấu trúc danh sách dễ đặt
+trên nhiều máy hoặc GPU, và quan trọng nhất là dễ kết hợp với nén: thay vì lưu vector
+gốc trong danh sách, ta lưu mã PQ.
+
+% ====================================================================
+\section{Lượng tử hóa: product quantization}
+Product quantization (PQ) của Jégou, Douze và Schmid chia vector $d$ chiều thành $m$
+đoạn con, học cho mỗi đoạn một bộ $2^{8}=256$ tâm bằng k-means, rồi thay mỗi đoạn bằng
+chỉ số tâm gần nhất~\cite{jegou11}. Mỗi vector còn $m$ byte. Với SIFT 128 chiều: $m=16$
+cho 16 B/vector (nén 32 lần so với 512 B float32), nên một tỷ vector cần khoảng 16 GB
+cho phần mã.
+
+Khoảng cách được tính bất đối xứng (asymmetric distance computation, ADC): với mỗi
+query, tính trước bảng $m\times256$ khoảng cách từ đoạn con của $q$ tới các tâm;
+khoảng cách tới một mã là tổng $m$ giá trị tra bảng. Kết hợp với IVF (mã hóa phần dư
+so với tâm cụm) cho chỉ mục IVFADC, hay IVF-PQ~\cite{jegou11}. Bài báo này cũng giới
+thiệu các bộ dữ liệu SIFT1M/GIST1M, về sau được ANN-Benchmarks và mini-project của
+nhóm sử dụng.
+
+Các cải tiến chính: OPQ học một phép xoay trước khi chia đoạn để giảm sai số lượng
+tử~\cite{ge13}; ScaNN dùng hàm mất mát bất đẳng hướng, ưu tiên giữ chính xác thành phần
+quan trọng cho tích vô hướng~\cite{scann}. Cái giá chung là khoảng cách xấp xỉ, nên
+hệ thống thường lấy dư candidate rồi xếp hạng lại bằng vector gốc (nằm trong RAM hoặc SSD).
+
+% ====================================================================
+\section{Đồ thị lân cận}
+Họ đồ thị xây một đồ thị trong đó mỗi điểm nối với một số láng giềng gần; tìm kiếm
+bắt đầu từ một điểm vào và lặp lại việc di chuyển tới láng giềng gần $q$ hơn (greedy
+hoặc beam search với hàng đợi kích thước ef).
+
+\textbf{HNSW.} Hierarchical Navigable Small World của Malkov và Yashunin tổ chức điểm
+thành nhiều tầng, tầng trên thưa dần như skip list~\cite{hnsw}. Tìm kiếm đi nhanh ở
+tầng trên để tới gần vùng đích rồi tìm mịn ở tầng 0. Tham số $M$ quy định số cạnh mỗi
+điểm, efConstruction quy định chất lượng xây, efSearch quy định độ rộng tìm kiếm:
+tăng efSearch thì recall tăng và tốc độ giảm.
+
+\textbf{NSG và Vamana.} NSG dùng một tầng với một điểm điều hướng và quy tắc cắt cạnh
+dựa trên monotonic relative neighborhood graph, cho bậc thấp hơn và ít bộ nhớ hơn~\cite{nsg}.
+Vamana, đồ thị trong DiskANN, dùng quy tắc cắt cạnh có tham số để giảm số bước nhảy,
+phù hợp lưu trên SSD~\cite{diskann}.
+
+\textbf{Đánh giá.} Trên các benchmark trong RAM, phương pháp đồ thị thường nằm ở biên
+tốt nhất của đường recall--throughput~\cite{annbench,wang21}. Đổi lại, thời gian xây
+lâu, cần thêm khoảng $2M$ số nguyên mỗi điểm ở tầng 0 cho danh sách cạnh, việc xóa
+điểm không đơn giản, và đồ thị khó chia shard hơn danh sách IVF.
+
+% ====================================================================
+\section{Khi dữ liệu vượt quá RAM}
+\label{sec:scale}
+\textbf{SSD.} DiskANN giữ trong RAM chỉ các mã PQ ngắn để ước lượng khoảng cách và
+dẫn đường, còn đồ thị Vamana cùng vector đầy đủ nằm trên SSD; mỗi bước tìm kiếm chỉ đọc
+một số ít khối~\cite{diskann}. Nhờ đó một máy đơn có thể phục vụ chỉ mục khoảng một tỷ
+điểm. FreshDiskANN mở rộng để hỗ trợ chèn và xóa liên tục~\cite{freshdiskann}.
+
+\textbf{GPU.} Johnson, Douze và Jégou thiết kế các nhân GPU cho tìm kiếm brute force
+và IVF-PQ, cùng thuật toán chọn top-$k$ hiệu quả trên GPU; đây là nền tảng của Faiss
+GPU ở quy mô tỷ vector~\cite{faissgpu}. Giới hạn chính là bộ nhớ GPU, nên ở quy mô lớn
+GPU thường đi kèm nén hoặc nhiều GPU.
+
+\textbf{Phân tán.} Cách phổ biến là chia dữ liệu thành shard, mỗi shard có chỉ mục
+riêng (IVF, HNSW\dots); query được gửi tới mọi shard (scatter), mỗi shard trả top-$k$
+cục bộ và kết quả được gộp lại (gather). Vector database như Milvus xây dựng trên mô
+hình này, thêm cập nhật dữ liệu, lọc thuộc tính và nhân bản~\cite{milvus}. Với tác vụ
+batch, LSH trên Spark cho phép join tương tự trên cluster~\cite{spark}. Tài liệu mà
+môn học dẫn cho chủ đề này đi theo hướng kết hợp lượng tử hóa thích ứng theo query với
+chỉ mục phân tán~\cite{r2}. \emph{[Bổ sung 2--3 câu tóm tắt cơ chế, quy mô dữ liệu và
+kết quả chính của~\cite{r2} sau khi đọc.]}
+
+\textbf{Benchmark tỷ vector.} Cuộc thi NeurIPS'21 \emph{Billion-Scale ANN} đánh giá các
+phương pháp trên nhiều tập một tỷ vector, với các track tách theo giới hạn phần cứng
+(bộ nhớ hạn chế kèm SSD, phần cứng tùy chọn)~\cite{bigann}. Cách chia này phản ánh
+nhận xét ở mục~\ref{sec:hard}: ở quy mô lớn, ràng buộc phần cứng quyết định thiết kế.
+
+% ====================================================================
+\section{Hệ sinh thái công cụ}
+Có hai tầng công cụ. \textbf{Thư viện} nhúng trong tiến trình: Faiss (Flat, IVF, PQ,
+HNSW, GPU)~\cite{faiss24}, hnswlib (cài đặt HNSW gốc), ScaNN~\cite{scann}, Annoy, DiskANN.
+\textbf{Vector database và search engine} cung cấp dịch vụ với lưu trữ bền vững, CRUD,
+lọc theo thuộc tính, nhân bản và sharding: Milvus~\cite{milvus}, Qdrant, Weaviate,
+pgvector (IVFFlat và HNSW trong PostgreSQL) và Elasticsearch/OpenSearch (kNN dựa trên
+HNSW của Lucene)~\cite{pgvector}. Lõi của các hệ thống này chính là các họ IVF, PQ và
+đồ thị đã trình bày.
+
+% ====================================================================
+\section{Đọc kết quả benchmark}
+\label{sec:eval}
+ANN-Benchmarks đánh giá mỗi thuật toán bằng cách quét tham số và vẽ đường
+recall--throughput; chỉ các điểm trên biên Pareto mới có ý nghĩa so sánh~\cite{annbench}.
+Từ đó có ba quy tắc đọc kết quả:
+\begin{enumerate}
+\item So sánh tại \emph{cùng mức recall}, không so một con số QPS đơn lẻ.
+\item Phân biệt throughput theo batch với độ trễ của từng query.
+\item Luôn kèm thời gian xây chỉ mục, bộ nhớ và cấu hình phần cứng.
+\end{enumerate}
+
+\textbf{Ví dụ từ mini-project của nhóm.} Bảng~\ref{tab:mini} trích kết quả thực
+nghiệm nhóm trên SIFT1M ($N=10^6$, $d=128$), một CPU một luồng, mẫu 256 query evaluation,
+với cấu hình được chọn trên tuning split cho Recall@10 $\ge0{,}95$~\cite{local}.
+Đây là số đo trong thiết lập riêng của nhóm, không phải kết quả của các bài báo gốc.
+
+\begin{table}[h]
+\centering\small
+\caption{Thực nghiệm nhóm, $N=10^6$, cấu hình chọn cho Recall@10 $\ge0{,}95$, batch throughput (median 3 lượt).}
+\label{tab:mini}
+\begin{tabular}{lrrrr}
+\toprule
+Phương pháp & Recall@10 & QPS & Build (s) & Peak RSS (MiB)\\
+\midrule
+Exact (NumPy float64) & 1,00000 & 22,12 & 2,05 & 1.653,7\\
+LSH p-stable (cài lại) & 0,96016 & 2,25 & 111,92 & 1.426,2\\
+HNSW-Flat (Faiss) & 0,96328 & 2.815,97 & 360,51 & 1.743,9\\
+IVF-Flat (Faiss) & 0,99453 & 227,38 & 24,01 & 1.732,0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ví dụ minh họa các đánh đổi mô tả trong tài liệu. Trước hết, \emph{baseline quyết
+định con số speedup}: so với Exact NumPy float64, HNSW 1M nhanh hơn khoảng 127 lần; trong
+một run bổ sung của nhóm dùng vét cạn float32 của Faiss (\code{IndexFlatL2}) làm baseline,
+HNSW 1M nhanh hơn khoảng 20 lần, còn IVF-Flat ở ngưỡng 0,95 chỉ nhanh hơn 1,1--1,6 lần vì
+phải dò nhiều list mà vẫn tính khoảng cách đầy đủ~\cite{local}. Điều này giải thích vì sao
+trong thực tế IVF thường được ghép với PQ (mục~7). Tiếp theo, đồ thị cho throughput cao nhất
+nhưng build lâu nhất; IVF build nhanh hơn khoảng 15 lần và giữ recall cao; LSH đạt
+ngưỡng recall nhưng phải xếp hạng lại trung bình khoảng 208 nghìn candidate mỗi query
+(khoảng 20,8\% dữ liệu), nên chậm hơn cả quét toàn bộ trong cài đặt này. Ở $N=10^4$,
+quét toàn bộ lại nhanh hơn HNSW và IVF tại cùng ngưỡng, cho thấy ANN chỉ có lợi khi
+dữ liệu đủ lớn.
+
+% ====================================================================
+\section{Gợi ý chọn phương pháp}
+Tổng hợp từ các mục trên và hướng dẫn chọn chỉ mục của Faiss~\cite{faisswiki,faiss24}:
+\begin{itemize}
+\item \textbf{$N$ nhỏ hoặc cần chính xác tuyệt đối:} quét toàn bộ bằng BLAS hoặc GPU.
+\item \textbf{Vừa RAM, ưu tiên recall và tốc độ truy vấn:} đồ thị (HNSW).
+\item \textbf{Vừa RAM, ưu tiên build nhanh hoặc dữ liệu thay đổi thường xuyên:} IVF-Flat.
+\item \textbf{Không vừa RAM, một máy:} IVF-PQ (nén) hoặc DiskANN (SSD).
+\item \textbf{Nhiều máy, cần cập nhật, lọc, sẵn sàng cao:} vector database có sharding.
+\item \textbf{Join tương tự theo batch trên cluster sẵn có, hoặc dữ liệu tập hợp:} LSH (MinHash, Spark).
+\end{itemize}
+Đây là gợi ý định tính; cấu hình cuối cùng phải được đo trên dữ liệu và workload thật,
+theo các quy tắc ở mục~\ref{sec:eval}.
+
+% ====================================================================
+\section{Vấn đề còn mở}
+\begin{itemize}
+\item \textbf{Tìm kiếm có điều kiện lọc} (filtered ANN): kết hợp độ tương tự với điều
+  kiện thuộc tính; bộ lọc có thể làm đứt đường đi trên đồ thị.
+\item \textbf{Cập nhật và xóa liên tục}: chỉ mục đồ thị khó sửa tại chỗ~\cite{freshdiskann}.
+\item \textbf{Embedding nhiều chiều} (768--1536) và tích vô hướng trong các ứng dụng RAG.
+\item \textbf{Lý thuyết và thực tế}: LSH có bảo đảm xác suất~\cite{im98}, trong khi
+  phương pháp đồ thị hiệu quả trong thực nghiệm nhưng có bảo đảm lý thuyết yếu hơn.
+\item \textbf{Đánh giá công bằng}: phụ thuộc phần cứng, chế độ batch hay từng query và
+  chi phí build~\cite{annbench,bigann}.
+\end{itemize}
+
+% ====================================================================
+\section{Kết luận}
+Tìm kiếm láng giềng gần đúng đổi một phần độ chính xác lấy tốc độ, và phải được đánh
+giá bằng đường recall--throughput cùng chi phí xây chỉ mục và bộ nhớ. Không có phương
+pháp tốt nhất cho mọi trường hợp: hashing mạnh về lý thuyết và phân tán, IVF build
+nhanh và dễ ghép nén, lượng tử hóa giải quyết bộ nhớ, đồ thị dẫn đầu về recall--tốc độ
+khi dữ liệu vừa RAM. Ở quy mô Big Data, bộ nhớ trở thành ràng buộc quyết định, dẫn tới
+các thiết kế kết hợp nén, SSD, GPU và phân tán.
+
+% ====================================================================
+\begin{thebibliography}{99}\small
+\raggedright
+\bibitem{mmds} J. Leskovec, A. Rajaraman, J. D. Ullman. \emph{Mining of Massive Datasets}, ch.~3: Finding Similar Items. \url{http://infolab.stanford.edu/~ullman/mmds/ch3a.pdf}
+\bibitem{r2} \emph{High-dimensional similarity searches using query driven dynamic quantization and distributed indexing}. \url{https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7453591/} [bổ sung tác giả, venue, năm sau khi đọc].
+\bibitem{im98} P. Indyk, R. Motwani. Approximate nearest neighbors: towards removing the curse of dimensionality. \emph{STOC}, 1998.
+\bibitem{datar04} M. Datar, N. Immorlica, P. Indyk, V. S. Mirrokni. Locality-sensitive hashing scheme based on p-stable distributions. \emph{SoCG}, 2004.
+\bibitem{lv07} Q. Lv, W. Josephson, Z. Wang, M. Charikar, K. Li. Multi-probe LSH: efficient indexing for high-dimensional similarity search. \emph{VLDB}, 2007.
+\bibitem{beyer99} K. Beyer, J. Goldstein, R. Ramakrishnan, U. Shaft. When is ``nearest neighbor'' meaningful? \emph{ICDT}, 1999.
+\bibitem{weber98} R. Weber, H.-J. Schek, S. Blott. A quantitative analysis and performance study for similarity-search methods in high-dimensional spaces. \emph{VLDB}, 1998.
+\bibitem{jegou11} H. Jégou, M. Douze, C. Schmid. Product quantization for nearest neighbor search. \emph{IEEE TPAMI} 33(1), 2011.
+\bibitem{jegou11b} H. Jégou, R. Tavenard, M. Douze, L. Amsaleg. Searching in one billion vectors: re-rank with source coding. \emph{ICASSP}, 2011.
+\bibitem{ge13} T. Ge, K. He, Q. Ke, J. Sun. Optimized product quantization for approximate nearest neighbor search. \emph{CVPR}, 2013.
+\bibitem{babenko12} A. Babenko, V. Lempitsky. The inverted multi-index. \emph{CVPR}, 2012.
+\bibitem{scann} R. Guo, P. Sun, E. Lindgren, Q. Geng, D. Simcha, F. Chern, S. Kumar. Accelerating large-scale inference with anisotropic vector quantization. \emph{ICML}, 2020. arXiv:1908.10396.
+\bibitem{hnsw} Yu. A. Malkov, D. A. Yashunin. Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs. \emph{IEEE TPAMI}. arXiv:1603.09320.
+\bibitem{nsg} C. Fu, C. Xiang, C. Wang, D. Cai. Fast approximate nearest neighbor search with the navigating spreading-out graph. \emph{PVLDB} 12(5), 2019.
+\bibitem{wang21} M. Wang, X. Xu, Q. Yue, Y. Wang. A comprehensive survey and experimental comparison of graph-based approximate nearest neighbor search. \emph{PVLDB} 14(11), 2021.
+\bibitem{diskann} S. J. Subramanya, F. Devvrit, R. Kadekodi, R. Krishnaswamy, H. V. Simhadri. DiskANN: Fast accurate billion-point nearest neighbor search on a single node. \emph{NeurIPS}, 2019.
+\bibitem{freshdiskann} A. Singh, S. J. Subramanya, R. Krishnaswamy, H. V. Simhadri. FreshDiskANN: A fast and accurate graph-based ANN index for streaming similarity search. arXiv:2105.09613, 2021.
+\bibitem{faissgpu} J. Johnson, M. Douze, H. Jégou. Billion-scale similarity search with GPUs. \emph{IEEE Transactions on Big Data}. arXiv:1702.08734.
+\bibitem{faiss24} M. Douze et al. The Faiss library. arXiv:2401.08281, 2024.
+\bibitem{faisswiki} Faiss wiki: Faiss indexes; Guidelines to choose an index. \url{https://github.com/facebookresearch/faiss/wiki}
+\bibitem{milvus} J. Wang et al. Milvus: A purpose-built vector data management system. \emph{SIGMOD}, 2021.
+\bibitem{annbench} M. Aumüller, E. Bernhardsson, A. Faithfull. ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms. \emph{Information Systems} 87, 2020. \url{https://github.com/erikbern/ann-benchmarks}
+\bibitem{bigann} H. V. Simhadri et al. Results of the NeurIPS'21 challenge on billion-scale approximate nearest neighbor search. \emph{PMLR} 176, 2022. \url{https://big-ann-benchmarks.com}
+\bibitem{spark} Apache Spark MLlib: Locality Sensitive Hashing. \url{https://spark.apache.org/docs/latest/ml-features.html}
+\bibitem{pgvector} pgvector, \url{https://github.com/pgvector/pgvector}; Elasticsearch kNN search, \url{https://www.elastic.co/guide/en/elasticsearch/reference/current/knn-search.html}
+\bibitem{local} Nhóm mini-project CO5135. Báo cáo cuối kỳ mini-project (§3 run reference \code{outputs/benchmark_m3/reference/metrics.csv}; §7.4 run bổ sung với baseline Faiss IndexFlatL2), 12/2026.
+\end{thebibliography}
+
+\end{document}

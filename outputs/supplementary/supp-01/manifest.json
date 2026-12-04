@@ -1,0 +1,66 @@
+{
+  "purpose": "Supplementary D1-D3 measurements; complements, does not replace, outputs/benchmark_m3/reference",
+  "created_at_utc": "2026-12-04T07:37:40+00:00",
+  "reference_manifest_sha256": "96302e29e911877ee4525a960bc9290cca06185f87683dc685ba7cfa9060d613",
+  "reference_selection_sha256": "5d8134e8d15cf857aba1c7c155b954f2282065f5d223be0cb976eef6aeaad482",
+  "prepared_fingerprint": "be6d181e6a66946f19913a5b1a0342e37c92e6ab368a9fa56e56b27ddeb67029",
+  "reused_from_reference": [
+    "frozen parameters from eval_*/job.json",
+    "256 evaluation query positions/IDs",
+    "ground-truth settings",
+    "warm-up/repeats/single-query counts"
+  ],
+  "not_remeasured": [
+    "peak RSS",
+    "adapter bundle size"
+  ],
+  "measurement": {
+    "wrapper": "adapter.search as in M3 (per-call thread setup + threadpool_info)",
+    "clean": "same adapter.search; thread limits applied once outside the timer; per-call setup patched to no-ops",
+    "faiss_core": "Faiss index.search only (no Python rerank, no validation)",
+    "process": "one process per run; methods measured sequentially, index freed between methods"
+  },
+  "config": {
+    "k": 10,
+    "warmup_queries": 16,
+    "repeats": 3,
+    "single_latency_queries": 16,
+    "truth_settings": {
+      "k": 10,
+      "query_batch_size": 128,
+      "base_chunk_size": 32768,
+      "num_threads": 1,
+      "output_dir": "data/ground_truth/sift1m",
+      "verification_seed": 2026,
+      "verification_queries_per_subset": 12
+    },
+    "positions": "see reference manifest",
+    "query_ids": "see reference manifest"
+  },
+  "flat_config": {
+    "seed": 42,
+    "num_threads": 1,
+    "query_batch_size": 128,
+    "rerank_candidates": 32
+  },
+  "python": "3.11.9",
+  "numpy": "2.2.6",
+  "faiss": "1.13.2",
+  "psutil": "7.0.0",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "processor": "Intel64 Family 6 Model 141 Stepping 1, GenuineIntel",
+  "physical_memory_bytes": 33805697024,
+  "logical_cpus": 16,
+  "source_sha256": {
+    "experiments/supplementary.py": "8e13818cb6ba9c0a7e08347405cda0ca6179b7139ef7283fce137677c20d093c",
+    "experiments/benchmark_worker.py": "ddcb42745afa19529d265cf904ac78d53c743c7a8e0be33c7301ce669dcc3b41",
+    "src/search/faiss_flat.py": "8240b7ad29263759265cae23a68fc5607c9657b0efd069ee6051728e4e4a8a36",
+    "src/search/faiss_adapters.py": "cadb4da44b6f1a41c6265391d14094dfa57b1265d320452f4c1acf21003e955c",
+    "src/search/exact.py": "ebfd8175ddadf301386d0fcbfd30af5119e88fe160f26432992f3f647f484f77",
+    "src/search/lsh.py": "de87ac3366fc1c830f1782abe53e888c97e9443d2c0a58057309de1f966acc63",
+    "src/search/common.py": "ebe43fd68b05c21682edb20c52a5cb893db4dddc436b55a09188544d46746e35",
+    "src/metrics.py": "49b9367bc8953a86efe6fb5faae8635f823083f5afc8af6bf432ce4c494b9210",
+    "src/data/ground_truth.py": "7982f8de6ada61acaea1835efa19727da7345de1d3930b48f72041757b50331a",
+    "src/data/sift1m.py": "8d1f3e3c3c3d6685a651e519d595a91332a03795c6774c89520f9ef15c1f0d43"
+  }
+}

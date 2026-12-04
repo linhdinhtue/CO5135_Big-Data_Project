@@ -60,7 +60,7 @@ Benchmark đã audit; báo cáo M4 và hướng dẫn tái tạo được cung c
 
 ## Báo cáo M4 bằng LaTeX
 
-Đã hoàn tất M4: [PDF 9 trang](reports/mini-project/final_report.pdf),
+Đã hoàn tất M4: [PDF 13 trang](reports/mini-project/final_report.pdf),
 [source LaTeX](reports/mini-project/latex/main.tex) và
 [gói Overleaf](reports/mini-project/final_report_latex.zip).
 
@@ -83,3 +83,16 @@ Kết quả đã công bố nằm cố định ở `outputs/benchmark_m3/referen
 Xem [hướng dẫn tái lập](docs/REPRODUCIBILITY.md) để audit raw predictions hoặc đo lại.
 Run mới mặc định tên `run-001`, `run-002`, ...; dùng `--run-name reproduce-01`
 để đặt tên riêng. Thời gian UTC chỉ là metadata, không còn là tên thư mục.
+
+## Cải thiện sau review (04/12/2026)
+
+```powershell
+.\.venv\Scripts\python.exe -m experiments.m4_extra_analysis   # chỉ đọc reference
+.\.venv\Scripts\python.exe -m experiments.supplementary      # đo bổ sung D1-D3
+```
+
+Phân tích thêm từ kết quả đã audit (đường Recall–QPS đầy đủ, scaling theo N, bộ nhớ
+và ngoại suy, độ ổn định, LSH pilot) và run bổ sung `outputs/supplementary/supp-01`
+(baseline Faiss Flat, single-query bỏ overhead, tách Faiss/rerank). Report đã thêm
+Mục 7 (13 trang). Xem [EXTRA_ANALYSIS.md](reports/mini-project/EXTRA_ANALYSIS.md),
+[review](docs/MINI_PROJECT_REVIEW.md) và [TODO cải thiện](docs/TODO_IMPROVE_MINI_PROJECT.md).

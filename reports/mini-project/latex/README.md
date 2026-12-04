@@ -27,6 +27,10 @@ bảng và `generated/provenance.json`. Kiểm tra checksum tránh dùng CSV cũ
 và đường scaling dùng lựa chọn đã khóa cho 0,95, Recall–QPS dùng tất cả cấu hình.
 Không chỉnh các file generated bằng tay. Chỉnh nội dung phân tích trong `main.tex`.
 
+Mục 7 dùng thêm `generated/extra_*.tex` từ
+`.\.venv\Scripts\python.exe -m experiments.m4_extra_analysis` (đọc reference và run
+`outputs/supplementary/supp-01`; checksum trong `generated/extra_provenance.json`).
+
 Lệnh build lưu PDF ở `reports/mini-project/final_report.pdf`; log/intermediate ở
 `tmp/m4/build`, không đưa vào source chia sẻ. Khi số liệu thay đổi phải cập nhật
 phần diễn giải bằng chữ, không chỉ tái tạo hình/bảng. Mốc tham chiếu của bản này

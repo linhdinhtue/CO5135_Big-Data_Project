@@ -69,6 +69,31 @@ chọn và timing giữa các máy có thể khác; không dùng kết quả eva
 Protocol hiện dùng 256 query evaluation, 3 repeat, một luồng; xem manifest và
 `docs/M3_BENCHMARK.md` để biết giới hạn. Thời gian UTC chỉ là dấu thời gian metadata.
 
+## Phân tích bổ sung và thí nghiệm D (sau review 04/12/2026)
+
+```powershell
+# Chỉ đọc reference đã audit, không cần dataset (vài giây):
+.\.venv\Scripts\python.exe -m experiments.m4_extra_analysis
+# Đo bổ sung D1-D3 (cần data + ground truth; ~45 phút một luồng):
+.\.venv\Scripts\python.exe -m experiments.supplementary --run-name supp-02
+.\.venv\Scripts\python.exe -m experiments.m4_extra_analysis
+```
+
+`supplementary` dùng lại `eval_*/job.json` của reference (tham số đã khóa, 256 query,
+thiết lập ground truth), kiểm tra dataset fingerprint và query IDs khớp reference,
+không sửa source dùng cho reference. Mỗi cấu hình đo: batch/single theo cách M3
+(*wrapper*), batch/single khi thiết lập luồng một lần ngoài timer (*clean*), lời gọi
+Faiss thuần (*core*), và thêm baseline Faiss `IndexFlatL2`. Không đo lại RSS/bundle.
+Kết quả ở `outputs/supplementary/<run>/` (`metrics.csv`, `manifest.json`,
+`size_*.json`; chạy lại cùng tên run sẽ dùng lại các N đã xong). Run `supp-01` chạy
+trên máy khác reference: chỉ so sánh tỷ lệ trong cùng run; recall khớp reference ở
+cả 26 cấu hình. `m4_extra_analysis` đọc run trong `outputs/supplementary/latest.json`
+và sinh `reports/mini-project/EXTRA_ANALYSIS.md` + `latex/generated/extra_*.tex`.
+
+Nếu sau proxy công ty cần xác thực, `urllib`/Tectonic có thể lỗi 407; tải file raw
+bằng trình duyệt hoặc `curl --proxy-negotiate -U :` vào `data/raw/` rồi chạy lại
+pipeline (file có sẵn sẽ được validate và dùng lại).
+
 ## Đóng gói raw results
 
 ```powershell

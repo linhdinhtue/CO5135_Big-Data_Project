@@ -51,7 +51,9 @@ Tại 1M, cấu hình chọn cho recall tối thiểu 0,95 của HNSW đạt Rec
 227,38 QPS, đổi lại thời gian build thấp hơn HNSW. LSH đạt recall 0,96016 nhưng
 chỉ đạt 2,25 QPS, chậm hơn Exact trong implementation này. Kết quả cho thấy cần
 xem xét đồng thời chất lượng, chế độ truy vấn, build time và tài nguyên;
-đạt recall cao không tự động đồng nghĩa với tăng tốc.
+đạt recall cao không tự động đồng nghĩa với tăng tốc. Một run bổ sung tái tạo
+đúng recall ở mọi cấu hình và thêm baseline Faiss Flat: so với vét cạn float32,
+HNSW 1M vẫn nhanh hơn khoảng 20 lần.
 
 \textbf{Phạm vi bằng chứng.} Đây là kết quả của một máy CPU, một dataset và
 một mẫu query cố định; không phải benchmark toàn bộ 9.000 query evaluation,
@@ -180,20 +182,23 @@ nhưng chỉ 2,25 QPS, khoảng 0,10 lần throughput Exact.
 
 \clearpage
 \section{Khả năng mở rộng của query}
-\chart{query_scaling}{Hình 2. Cấu hình đã chọn cho ngưỡng 0,95 ở mỗi N, cùng Exact. Các đường nối chỉ hỗ trợ đọc xu hướng giữa bốn phép đo; cấu hình có thể đổi theo N. Trục thời gian và throughput là log.}
+\chart{query_scaling}{Hình 2. Cấu hình đã chọn cho ngưỡng 0,95 ở mỗi N, cùng Exact. Các đường nối chỉ hỗ trợ đọc xu hướng giữa bốn phép đo; cấu hình có thể đổi theo N. Trục thời gian và throughput là log. Hai ô single-query chủ yếu phản ánh overhead của wrapper (Mục~\ref{sec:overhead}).}
 
 \textbf{Batch và single-query trả lời hai câu hỏi khác nhau.} Ở 1M, HNSW có
 batch amortized time khoảng 0,355 ms/query nhưng single-query p50 khoảng 10,96 ms,
 p95 khoảng 12,14 ms. Vì hai chế độ đo khác nhau, chúng tôi phân tích riêng các chỉ số này. Wrapper
 thiết lập thread limits và rerank theo lời gọi; batch phân bổ overhead trên nhiều
-query. Chưa có profiling tách từng thành phần nên đây là giải thích khả dĩ,
-không phải kết luận định lượng về nguyên nhân.
+query. Run bổ sung ở Mục~\ref{sec:overhead} xác nhận bằng đo trực tiếp: mỗi lời
+gọi wrapper tốn thêm khoảng 5--9 ms, nên p50/p95 ở đây phản ánh chủ yếu overhead
+của wrapper chứ không phải chi phí thuật toán.
 
 \textbf{Biến thiên giữa các quy mô đo.}
 Ví dụ QPS HNSW ở 500K cao hơn ở 100K trong cấu hình 0,95. Các phép đo khác cấu
 hình tìm kiếm, cấu trúc index và điều kiện tải nền; ba repeat không loại bỏ các
 nguồn nhiễu này. Vì vậy, chúng tôi chưa đủ cơ sở để suy ra độ phức tạp tiệm cận
-hoặc khẳng định thuật toán nhanh hơn khi N tăng từ bốn điểm đo này.
+hoặc khẳng định thuật toán nhanh hơn khi N tăng từ bốn điểm đo này. Run bổ sung
+(Mục~\ref{sec:overhead}) cho thấy ở N nhỏ phần lớn thời gian batch của HNSW/IVF
+nằm ngoài Faiss (65--71\% ở 10K), nên QPS ở các mức N này bị overhead Python chi phối.
 
 \textbf{Diễn giải latency.} p50/p95 được đo riêng trên 16 query, lặp ba lần,
 không phải 48 query độc lập. Chỉ số quality chính là recall trên mẫu batch 256
@@ -263,6 +268,91 @@ I/O, cập nhật dữ liệu, concurrent queries và biến thiên timing; áp 
 có điểm hoàn vốn dương theo mô hình này.
 
 \clearpage
+\section{Phân tích bổ sung và kiểm chứng đo lường}\label{sec:extra}
+Mục này gồm hai phần. (i) Phân tích thêm \emph{chỉ từ} run reference đã audit,
+không đo mới. (ii) Một run bổ sung \code{outputs/supplementary/supp-01} chạy
+lại đúng các cấu hình đã khóa, cùng 256 evaluation query, cùng tham số đo, trên
+\emph{một máy khác} (Intel i7-11850H, 31,5 GiB RAM, Python 3.11.9; NumPy/Faiss
+cùng phiên bản). Số tuyệt đối của run bổ sung vì vậy không đặt cạnh số reference;
+mọi tỷ lệ trong (ii) chỉ so sánh trong cùng run. Run bổ sung tái tạo
+\emph{đúng} Recall@10 của reference ở cả 26 cấu hình, kể cả trường hợp HNSW 500K
+hụt ngưỡng 0,90. Bảng được sinh bởi \code{experiments.m4_extra_analysis}, checksum
+trong \code{generated/extra_provenance.json}.
+
+\subsection{Đường Recall--QPS đầy đủ từ grid tuning}
+\chart{extra_recall_qps_curves}{Hình 4. Nét đứt: mọi điểm grid tuning ($efSearch$, $nprobe$, ứng viên LSH) trên 256 tuning query, một lượt đo; điểm viền đen: cấu hình đã chọn đo trên evaluation. Trục QPS là log.}
+Hình~1 chỉ gồm cấu hình đã chọn; Hình~4 bổ sung toàn bộ điểm đã đo khi tuning để
+thấy đường đánh đổi. Ở 1M, tăng $efSearch$ từ 16 lên 256 đưa recall HNSW từ
+0,805 lên 0,997 trong khi QPS giảm từ khoảng 4.429 xuống 709; tăng $nprobe$ của
+IVF từ 4 lên 128 đưa recall từ 0,705 lên 1,000 nhưng QPS giảm từ khoảng 2.559
+xuống 100. IVF trả giá throughput nhanh hơn HNSW khi đẩy recall lên cao. Các điểm
+này dùng để mô tả đánh đổi, không dùng để chọn lại tham số.
+
+\subsection{Xu hướng scaling theo N}
+\begin{center}\small\input{generated/extra_scaling_fit.tex}\end{center}
+Bảng trên hồi quy $\log(\text{chỉ số})$ theo $\log N$ trên bốn mức N, cấu hình
+0,95; số trong ngoặc là $R^2$. Exact có $b\approx0{,}90$ cho ms/query, gần
+tuyến tính như vét cạn. LSH có $b\approx0{,}79$ vì tỷ lệ candidate gần như cố định
+($\approx$20,8\% base). HNSW có $b<0$ và IVF có $R^2$ thấp: thời gian/query ở hai
+phương pháp này nhỏ đến mức overhead cố định chiếm phần lớn (Mục~\ref{sec:overhead}),
+nên không thể đọc $b$ như độ phức tạp tiệm cận. Build của mọi phương pháp tăng
+gần tuyến tính theo N ($b$ từ 0,77 đến 1,05). Với bốn điểm và cấu hình đổi theo
+N, đây là xu hướng thực nghiệm, không phải chứng minh độ phức tạp.
+
+\subsection{Overhead trong single-query latency}\label{sec:overhead}
+\begin{center}\small\input{generated/extra_single_ratio.tex}\end{center}
+Trong run reference, p50 single-query lớn hơn batch ms/query tới 44 lần (Exact 10K)
+và HNSW 10K có p50 lớn hơn HNSW 1M; LSH, vốn có search chậm, gần như không chênh.
+Run bổ sung kiểm chứng trực tiếp: ngoài chế độ đo như M3 (\emph{wrapper}), chúng
+tôi đặt giới hạn luồng một lần ngoài timer và vô hiệu hoá việc thiết lập luồng
+trong từng lời gọi (\emph{clean}), đồng thời đo riêng lời gọi Faiss (\emph{core}).
+\begin{center}\footnotesize\input{generated/extra_supp_latency.tex}\end{center}
+Mỗi lời gọi wrapper tốn thêm khoảng 5--9 ms. Ở 1M, HNSW có p50 wrapper 5,94 ms
+nhưng p50 clean chỉ 0,33 ms; với Exact 1M, search thật (khoảng 120 ms) lấn át
+overhead nên hai chế độ gần như bằng nhau. Cột cuối là tỷ lệ thời gian batch không
+nằm trong Faiss (rerank Python và chuyển đổi): 65--71\% ở 10K, 37\% với HNSW 1M,
+dưới 5\% với IVF/Flat ở N lớn. Kết luận: p50/p95 ở Mục~4 là latency end-to-end
+của wrapper Python, không dùng để so sánh thuật toán; batch ms/query và số clean
+phản ánh chi phí search tốt hơn.
+
+\subsection{Baseline vét cạn thứ hai: Faiss IndexFlatL2}
+\begin{center}\footnotesize\input{generated/extra_supp_speedup.tex}\end{center}
+Exact của nhóm dùng NumPy float64, còn HNSW/IVF dùng Faiss float32. Để tách lợi
+ích thuật toán khỏi lợi ích kiểu dữ liệu/mã native, run bổ sung thêm
+\code{IndexFlatL2} (vét cạn float32, một luồng, rerank float64 32 candidate;
+recall 1 ở mọi N). Từ 100K trở lên, Faiss Flat nhanh hơn Exact NumPy khoảng
+3,3--3,8 lần, nên một phần speedup so với Exact đến từ implementation. So với
+Faiss Flat, HNSW tại cấu hình 0,95 vẫn nhanh hơn khoảng 2,3 / 10,5 / 20,1 lần ở
+100K / 500K / 1M, còn IVF chỉ nhanh hơn 1,1--1,6 lần: với $nprobe=64$ để đạt 0,95,
+IVF-Flat quét nhiều list mà vẫn tính khoảng cách đầy đủ. Ở 10K, cả hai ANN không
+nhanh hơn vét cạn. Vì vậy speedup 127 lần của HNSW 1M trong tóm tắt và Hình~3
+cần được đọc là \emph{so với baseline NumPy}; so với vét cạn tối ưu hơn, lợi thế của HNSW vẫn
+rõ nhưng nhỏ hơn một bậc.
+
+\subsection{Bộ nhớ theo vector và ngoại suy quy mô}
+\begin{center}\small\input{generated/extra_memory.tex}\end{center}
+Từ bundle đo ở 1M, HNSW cần khoảng 1.176 byte/vector, gấp khoảng 2,3 lần
+vector float32 thô (512 byte) vì lưu cả đồ thị và state rerank. Ngoại suy tuyến
+tính (ước tính, không đo), máy đo 15,8 GiB sẽ không chứa được bundle HNSW khi N
+vượt khoảng 14 triệu vector; 100M vector cần khoảng 110 GiB và 1B vector khoảng
+1,1 TiB. Ở quy mô đó cần nén vector (IVF-PQ), index trên đĩa hoặc chia shard trên
+nhiều máy; đây là hướng mở rộng của đề tài, không nằm trong phạm vi đo.
+
+\subsection{Độ ổn định của phép đo và LSH pilot}
+\begin{center}\small\input{generated/extra_stability.tex}\end{center}
+CV là std/median của ba lượt đo batch. HNSW có CV median khoảng 7\%; Exact dao
+động lớn hơn (median 22\%, max 48\% ở 100K). Các khác biệt chính giữa phương pháp
+là từ vài lần đến hàng chục lần nên lớn hơn nhiều so với nhiễu này. Trên grid
+tuning chỉ đo một lượt, có điểm nghịch lý: IVF 10K với $nprobe=4$ đạt 1.308 QPS,
+thấp hơn $nprobe=16$ (2.522 QPS) dù dò ít list hơn. Đây là lý do evaluation đo
+lặp ba lần và không dùng một lượt tuning làm kết luận tốc độ.
+\chart{extra_lsh_pilot}{Hình 5. LSH pilot 10K (13 cấu hình, 1.000 tuning query): recall theo tỷ lệ candidate trung bình phải rerank.}
+Mọi cấu hình LSH đạt recall $\geq0{,}95$ trong pilot đều phải rerank ít nhất
+khoảng 35\% base. Với single-probe, recall cao đồng nghĩa candidate lớn, giải
+thích vì sao LSH của nhóm chậm hơn vét cạn. Kết luận này gắn với implementation
+p-stable single-probe trên dict Python, không phải cho mọi biến thể LSH.
+
+\clearpage
 \section{Giới hạn, tái lập và kết luận}
 \subsection{Giới hạn ảnh hưởng đến kết luận}
 \textbf{Dataset và độ bao phủ.} Chỉ một dataset SIFT1M, chiều cố định 128,
@@ -277,8 +367,10 @@ trên máy khác có thể khác. Không chỉnh lại tham số khi evaluation 
 
 \textbf{Implementation và timer.} Exact dùng float64, Faiss dùng native float32
 rồi rerank float64, LSH có dict/set Python. Vì thế kết quả là so sánh các adapter
-thực tế, không cô lập riêng bản chất lý thuyết của thuật toán. Overhead API nằm
-trong timer; ứng dụng nền có thể gây nhiễu. Build chỉ đo một lần, p95 chỉ có 48
+thực tế, không cô lập riêng bản chất lý thuyết của thuật toán; Mục~\ref{sec:extra}
+định lượng phần này bằng baseline Faiss Flat và chế độ đo clean. Overhead API nằm
+trong timer của run reference; ứng dụng nền có thể gây nhiễu. Run bổ sung chạy
+trên máy khác nên chỉ so sánh tỷ lệ trong cùng run. Build chỉ đo một lần, p95 chỉ có 48
 quan sát và RSS 20 ms có thể bỏ lỡ spike ngắn. Strict-ID recall tính khác ID do tie
 là miss ngay cả khi khoảng cách bằng nhau.
 
@@ -311,6 +403,10 @@ cao nhất trong các cấu hình khảo sát; IVF có thời gian build thấp 
 giữ recall cao. Exact cho kết quả canonical top-k và có tốc độ cạnh tranh ở 10K.
 Với LSH, tuning giúp tăng recall nhưng implementation của nhóm vẫn chậm hơn
 Exact; candidate set lớn là một yếu tố cần xem xét thêm bằng profiling.
+Phân tích bổ sung cho thấy thêm: so với vét cạn Faiss float32, HNSW 1M vẫn nhanh
+hơn khoảng 20 lần còn IVF ở ngưỡng 0,95 chỉ nhanh hơn 1,1--1,6 lần; single-query
+p50 của wrapper chủ yếu là overhead; và bộ nhớ HNSW khoảng 1,2 KB/vector khiến
+một máy 16 GiB chỉ chứa được cỡ 14 triệu vector nếu không nén.
 Những quan sát này giúp chúng tôi hiểu rõ hơn các đánh đổi của các phương pháp
 đã học. Chúng chưa đủ để xác nhận mọi kết luận định lượng của các công bố gốc
 hoặc khẳng định ưu thế chung của một phương pháp ngoài phạm vi thí nghiệm này.

@@ -1,0 +1,8 @@
+\begin{tabular}{lrrrrrr}\toprule
+Method & \multicolumn{2}{c}{10K} & \multicolumn{2}{c}{1M} & \multicolumn{2}{c}{p50/batch}\\
+ & batch ms & p50 ms & batch ms & p50 ms & 10K & 1M\\\midrule
+EXACT & 0,785 & 34,65 & 45,218 & 156,50 & 44,1$\times$ & 3,5$\times$\\
+LSH & 9,651 & 21,91 & 444,185 & 381,90 & 2,3$\times$ & 0,9$\times$\\
+HNSW & 0,907 & 21,89 & 0,355 & 10,96 & 24,1$\times$ & 30,9$\times$\\
+IVF & 1,129 & 35,12 & 4,398 & 19,80 & 31,1$\times$ & 4,5$\times$\\
+\bottomrule\end{tabular}

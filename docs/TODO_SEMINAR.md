@@ -1,12 +1,14 @@
 # TODO Seminar: Các hướng giải cho High-Dimensional Similarity Search
 
+Nhóm dùng tài liệu này để theo dõi việc đọc nguồn, tổng hợp seminar và chuẩn bị bài trình bày. Phần tổng quan từ tài liệu được phân biệt với số đo do nhóm thực hiện trong mini-project.
+
 Ngày lập: 01/12/2026 · Cập nhật: 04/12/2026. Hạn nộp theo introduction: **12/12/2026**. Tỷ trọng: **20%**.
 
 ## 0. Trạng thái nhanh — 04/12/2026
 
 | Giai đoạn | Trạng thái | Đầu ra |
 | --- | --- | --- |
-| S0 Chốt thông điệp | 🟡 Đã đề xuất hướng v2, **chờ nhóm duyệt** + phân vai | Mục 2 dưới đây |
+| S0 Chốt thông điệp | 🟡 Đã đề xuất hướng v2, **nhóm chưa chốt** + phân vai | Mục 2 dưới đây |
 | S1 Đọc tài liệu | 🟡 Đã lập reading matrix 26 nguồn; **chưa nguồn nào được tick "đã đọc"** (trừ R26 số đo nhóm) | [`seminar/reading-matrix.md`](seminar/reading-matrix.md) |
 | S2 Tổng hợp | 🟡 Bản nháp nội dung đầy đủ, phụ thuộc S1 để xác nhận trích dẫn | [`../reports/seminar/latex/main.tex`](../reports/seminar/latex/main.tex) |
 | S3 Slide + documents | 🟡 Slide v1 (14 slide + tài liệu tham khảo) và tài liệu 8 trang đã biên dịch | [`slides/seminar_slides.pdf`](../reports/seminar/slides/seminar_slides.pdf), [`latex/seminar_document.pdf`](../reports/seminar/latex/seminar_document.pdf) |
@@ -17,10 +19,10 @@ ghi rõ Exact là NumPy float64 và thêm kết quả baseline Faiss Flat (§7.4
 IVF-Flat 1,1–1,6×). Bảng số vẫn lấy từ run reference, không trộn số giữa hai run.
 Bảng ngoại suy bộ nhớ (§7.5) **không** đưa vào seminar để tránh trùng video.
 
-**Việc chặn tiến độ:** (1) nhóm duyệt hướng v2 + phân vai; (2) đọc và đối chiếu nguồn,
+**Các việc nhóm còn cần hoàn thành:** (1) nhóm duyệt hướng v2 + phân vai; (2) đọc và đối chiếu nguồn,
 nhất là R2 (bài thầy dẫn — còn thiếu tác giả/tóm tắt) và các số đánh dấu ⚠; (3) quay video.
 
-**Đánh giá hướng v1 (01/12) và lý do đổi sang v2:**
+**Nhóm rà soát hướng v1 (01/12) và điều chỉnh sang v2:**
 
 - v1 đi sâu LSH/HNSW/IVF — trùng đúng 3 phương pháp mini-project ⇒ hai video dễ lặp ~60% nội dung.
 - v1 xếp disk/distributed vào phần "bỏ nếu thiếu giờ", trong khi topic 13 dẫn chính bài
@@ -34,7 +36,7 @@ nhất là R2 (bài thầy dẫn — còn thiếu tác giả/tóm tắt) và cá
 ## 1. Căn cứ và cách hiểu yêu cầu
 
 - `../0_Intro_Big data_2026-207.pdf`, trang 16: topic khác nội dung 10 bài giảng; có thể lấy topic từ mini-project; nộp slides + documents + link video.
-- Annotation của bạn tại trang 18: seminar và mini-project nên cùng topic; seminar là phần “Overall”, trình bày ngoài kia có những cách giải nào, nói nhiều hơn về topic. Video có tiếng và slide, khoảng 10–15 phút, publish YouTube rồi nộp link.
+- Ghi chú của nhóm tại trang 18: seminar và mini-project nên cùng topic; seminar là phần “Overall”, trình bày ngoài kia có những cách giải nào, nói nhiều hơn về topic. Video có tiếng và slide, khoảng 10–15 phút, publish YouTube rồi nộp link.
 - Trang 14 có bài Finding similar Items; trang 23 có hướng Finding similar high-dimensional Items for big data sets. Vì vậy seminar cần vượt khỏi việc kể lại LSH cơ bản trong bài giảng.
 - `../0_mini_project_proposal.pdf`: chủ đề chung là Scalable Similarity Search for High-Dimensional Big Data, so sánh Exact và ANN.
 - Tài liệu hiện chưa quy định cụ thể số slide seminar hoặc định dạng/độ dài “documents”; checklist dưới đây đề xuất bộ tài liệu đọc và bản tổng hợp có trích dẫn, cần đối chiếu LMS trước khi nộp.
@@ -54,16 +56,16 @@ nhất là R2 (bài thầy dẫn — còn thiếu tác giả/tóm tắt) và cá
 | Nói về lựa chọn phương pháp và các giới hạn hệ thống | Đo recall, query cost, build cost, memory |
 | Kết luận tổng hợp từ tài liệu; phân biệt kết quả nhóm | Kết luận dựa trên số liệu nhóm đo được |
 
-Định hướng trên là đề xuất nội dung, chưa phải xác nhận phê duyệt topic seminar. Không cần đợi code hoàn thành mới đọc tài liệu hoặc soạn slide. Chỉ phần minh họa kết quả nhóm phụ thuộc mini-project.
+Định hướng trên là đề xuất nội dung, chưa phải xác nhận phê duyệt topic seminar. Nhóm có thể đọc tài liệu và soạn slide song song với phần code. Chỉ phần minh họa kết quả nhóm phụ thuộc mini-project.
 
 ## 3. Checklist nội dung và tài liệu
 
 ### S0 — Chốt thông điệp và ranh giới (01/12)
 
 - [ ] Đối chiếu danh sách topic/ghi chú LMS nếu có cập nhật; ghi rõ phạm vi khác phần Finding similar Items trong lecture.
-- [ ] Chốt tên seminar và câu hỏi dẫn dắt. *(04/12: đã đề xuất v2 — chờ nhóm duyệt.)*
+- [ ] Chốt tên seminar và câu hỏi dẫn dắt. *(04/12: đã đề xuất v2 — nhóm chưa chốt.)*
 - [x] Dùng LSH như cầu nối ngắn; không dành phần lớn video để lặp lại bài giảng. *(slide 5, 50 giây)*
-- [ ] Phân công hai thành viên. *(Đề xuất: Thủy slide 1–7 — vấn đề/hash/IVF/PQ; Linh slide 8–14 — đồ thị/vượt RAM/hệ sinh thái/benchmark/kết luận; đảo so với mini-project. Chờ xác nhận.)*
+- [ ] Phân công hai thành viên. *(Đề xuất: Thủy slide 1–7 — vấn đề/hash/IVF/PQ; Linh slide 8–14 — đồ thị/vượt RAM/hệ sinh thái/benchmark/kết luận; đảo so với mini-project. Nhóm chưa xác nhận phân công.)*
 
 ### S1 — Đọc và lập bảng tài liệu (02/12)
 

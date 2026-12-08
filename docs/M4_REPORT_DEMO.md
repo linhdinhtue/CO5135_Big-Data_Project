@@ -1,5 +1,7 @@
 # M4: biểu đồ, báo cáo LaTeX và demo cache
 
+Nhóm tổng hợp số liệu đã hậu kiểm thành biểu đồ và báo cáo LaTeX. Phần demo dùng kết quả đã lưu để trình bày cách đối chiếu đầu ra, không đo lại hiệu năng trong lúc quay.
+
 ## Đầu ra và tái tạo
 
 - Source: `reports/mini-project/latex/main.tex`; PDF: `reports/mini-project/final_report.pdf`.

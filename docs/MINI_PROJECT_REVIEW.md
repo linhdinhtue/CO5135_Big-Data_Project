@@ -1,4 +1,6 @@
-# Review mini-project: các điểm cần cải thiện
+# Nhóm rà soát mini-project và các phần cần bổ sung
+
+Đây là ghi chép tự rà soát của nhóm sau khi chạy thực nghiệm và tổng hợp báo cáo M1–M4. Nhóm giữ các nhận xét tại thời điểm review và ghi phần đã xử lý ở cuối tài liệu.
 
 Ngày review: 04/12/2026. Phạm vi: code `src/`, `experiments/`, kết quả
 `outputs/benchmark_m3/reference/`, báo cáo `reports/mini-project/` (M1–M4).
@@ -14,10 +16,11 @@ Seminar chưa nằm trong review này.
 | M4 – Report LaTeX + hình | Hoàn tất | 9 trang, có giới hạn và provenance. |
 | M5 – Slide, video, đóng gói, nộp | **Chưa làm** | Mới có outline/kịch bản nháp. |
 
-**Kết luận chung:** hướng đi đúng, bám proposal, phương pháp đo nghiêm túc.
-Kết quả chính (HNSW ~127× Exact ở 1M; IVF build nhanh hơn HNSW ~15×; LSH Python
-chậm hơn Exact) hợp lý. Còn một số điểm về **tính hợp lệ của số đo** nên xử lý
-hoặc ít nhất nêu rõ trước khi làm slide/video, vì đây là chỗ dễ bị hỏi vặn.
+**Nhận xét sau khi rà soát:** nhóm đã triển khai các phần trong proposal và
+lưu kết quả để đối chiếu. Run reference cho thấy HNSW ~127× Exact ở 1M, IVF build
+nhanh hơn HNSW ~15× và LSH Python chậm hơn Exact. Để diễn giải các số này rõ hơn,
+nhóm cần kiểm tra ảnh hưởng của baseline, wrapper và cách đo latency trước khi
+tổng hợp slide/video.
 
 ## 2. Vấn đề cần cải thiện (theo mức ưu tiên)
 
@@ -39,7 +42,7 @@ Bằng chứng từ `reports/mini-project/M3_BENCHMARK.md`:
   `src/search/faiss_adapters.py` (`faiss_threads` + `threadpool_info()`).
 - Report (mục "Khả năng mở rộng của query") mới nêu là "giải thích khả dĩ".
 
-**Đề xuất:**
+**Hướng xử lý của nhóm:**
 1. Profile nhanh 1 lời gọi single-query (cProfile) để xác nhận.
 2. Thiết lập thread limit **một lần ngoài vòng đo** (hoặc cache `threadpool_info`
    ở build), chỉ giữ phần search trong timer.
@@ -52,9 +55,9 @@ Bằng chứng từ `reports/mini-project/M3_BENCHMARK.md`:
 
 - Exact: NumPy **float64**, 1 luồng. HNSW/IVF: Faiss native **float32**.
 - Speedup 127× (HNSW 1M) vì vậy gộp cả lợi ích thuật toán lẫn lợi ích
-  float32/native code → dễ bị cho là thổi phồng.
+  float32/native code → nhóm cần tách các yếu tố này khi diễn giải speedup.
 
-**Đề xuất:** thêm baseline `faiss.IndexFlatL2` (float32, cùng 1 luồng) chỉ cho
+**Hướng xử lý của nhóm:** thêm baseline `faiss.IndexFlatL2` (float32, cùng 1 luồng) chỉ cho
 phần đo QPS — giữ Exact float64 hiện tại làm ground truth. Chi phí thấp (adapter
 ~20 dòng, mỗi N chạy vài giây đến vài phút). Báo cáo speedup so với cả hai baseline.
 
@@ -66,7 +69,7 @@ phần đo QPS — giữ Exact float64 hiện tại làm ground truth. Chi phí 
 - Hệ quả: QPS ANN bị **đánh giá thấp**, và các bất thường như HNSW 500K nhanh hơn
   100K, HNSW 10K (0,95) chậm hơn Exact có thể do overhead này chứ không phải thuật toán.
 
-**Đề xuất:** ghi thêm thời gian của riêng `index.search(...)` Faiss (không rerank)
+**Hướng xử lý của nhóm:** ghi thêm thời gian của riêng `index.search(...)` Faiss (không rerank)
 vào metadata để tách "thuật toán" và "wrapper"; hoặc vector hóa rerank theo batch.
 Tối thiểu: thêm câu giải thích trong report/slide.
 
@@ -74,7 +77,7 @@ Tối thiểu: thêm câu giải thích trong report/slide.
 
 - LSH dùng dict/set Python, single-probe, rerank 20–44% base → luôn chậm hơn Exact
   (0,04–0,15×). Đây là kết quả của **cách cài đặt này**, không phải của LSH nói chung.
-- Report đã ghi đúng; cần đảm bảo **slide và lời thoại video** cũng giữ đúng ý,
+- Nhóm đã giới hạn nhận xét trong report và giữ cùng phạm vi ở **slide và lời thoại video**,
   tránh câu kiểu "LSH kém nhất".
 - Tùy chọn nếu còn thời gian: thử Faiss `IndexLSH` hoặc multi-probe để có một
   điểm đối chiếu. Không bắt buộc.
@@ -85,7 +88,7 @@ Tối thiểu: thêm câu giải thích trong report/slide.
   cho cả 0,90 và 0,95; ở 500K cấu hình 0,90 hụt ngưỡng trên evaluation (0,8996).
 - Đường Recall–QPS chỉ có vài điểm.
 
-**Đề xuất:** không cần chạy lại; nêu rõ grid thô là giới hạn. Nếu chạy lại 2.1/2.3,
+**Hướng xử lý của nhóm:** không cần chạy lại; nêu rõ grid thô là giới hạn. Nếu chạy lại 2.1/2.3,
 có thể thêm `ef_search` 24/48/96 để đường cong mượt hơn.
 
 ### [Thấp] 2.6. Mẫu evaluation nhỏ
@@ -96,7 +99,7 @@ có thể thêm `ef_search` 24/48/96 để đường cong mượt hơn.
 ### [Thấp] 2.7. Góc nhìn "Big Data"
 
 - Toàn bộ chạy 1 máy, 1 luồng. Hợp lệ theo proposal (scalability theo N), nhưng
-  giảng viên môn Big Data có thể hỏi về phân tán/bộ nhớ. Nên chuẩn bị 1 slide dự
+  nhóm chưa đo phân tán hay các quy mô vượt RAM. Nhóm dự kiến thêm 1 slide dự
   phòng: ước tính RAM khi N = 10M/100M (từ số đo bundle/RSS hiện có), khi nào cần
   IVF-PQ/sharding — nêu rõ là ước tính, không phải đo.
 
@@ -108,7 +111,7 @@ có thể thêm `ef_search` 24/48/96 để đường cong mượt hơn.
 - [ ] Slide final, video 10–15 phút, upload YouTube, kiểm tra link, đóng gói, nộp
       (mục tiêu nội bộ 11/12, hạn 12/12).
 
-## 4. Đề xuất thứ tự làm
+## 4. Thứ tự nhóm dự kiến thực hiện
 
 Checklist chi tiết: [TODO_IMPROVE_MINI_PROJECT.md](TODO_IMPROVE_MINI_PROJECT.md).
 

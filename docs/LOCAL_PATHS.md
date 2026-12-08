@@ -1,5 +1,7 @@
 # Đường dẫn riêng và artifact có thể chia sẻ
 
+Nhóm lưu đường dẫn theo cấu trúc repository để có thể chuyển project sang máy khác và chạy lại. Cấu hình riêng của máy được tách khỏi source chia sẻ.
+
 - `.env` chỉ lưu trên máy, đã bị Git bỏ qua. `.env.example` là template dùng chung.
 - `PROJECT_ROOT=.` trỏ tới checkout chứa `.env`; bỏ `.env` cũng tự tìm đúng repo.
   Khi chuyển máy, tạo lại `.venv` và sửa hoặc tạo lại `.env` từ template.
@@ -33,15 +35,14 @@ chỉnh sửa nội dung PDF/binary hoặc lịch sử chat/Git.
 
 ## Artifact M3 trước khi chuyển đổi
 
-Đã thay root máy bằng placeholder trong metadata/log đã có. Các checksum liên
+Nhóm đã thay root máy bằng placeholder trong metadata/log đã có. Các checksum liên
 kết job → result → summary được cập nhật theo nội dung metadata mới. Raw NPZ,
 tham số, timings, recall và checksum prediction giữ nguyên.
 
 Run M3 hoàn tất giữ `source_snapshot/` với checksum source lúc đo; audit xác minh
 snapshot này, không giả định source hiện tại giống source lịch sử. Run cũ dùng để
 đọc/audit; không resume với code mới. Chạy benchmark mới tạo run mới và khóa thêm
-source của lớp cấu hình/serialization. Không sửa hash source để làm run cũ trông
-như được đo với code mới.
+source của lớp cấu hình/serialization. Nhóm giữ hash source của lần đo gốc để phân biệt với code cập nhật sau này.
 
 `python -m experiments.sanitize_artifacts` có thể che các root đã cấu hình trong
 text artifact cũ và cập nhật chuỗi checksum metadata. Sau đó chạy lại audit M3.

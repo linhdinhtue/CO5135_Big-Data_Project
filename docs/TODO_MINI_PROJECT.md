@@ -1,14 +1,16 @@
 # TODO Mini-project: Scalable Similarity Search
 
+Nhóm theo dõi việc triển khai, chạy lại thực nghiệm và tổng hợp báo cáo trong checklist này. Các phần cập nhật theo ngày ghi nhận tiến độ tại thời điểm đó, không thay thế trạng thái của những lần thực hiện sau.
+
 Ngày lập: 01/10/2026. Hạn nộp theo introduction: **12/12/2026**. Tỷ trọng: **30%**.
 
 ## 1. Căn cứ và cách hiểu yêu cầu
 
 - `../0_Intro_Big data_2026-207.pdf`, trang 17: giới thiệu project gồm 3 slide (Topic, Data source, Problems), hạn 08/11/2026; bài cuối kỳ gồm slide, final report, source code và link video.
-- Annotation của bạn tại trang 18: seminar và mini-project nên cùng topic; mini-project tập trung vào bài toán nhóm làm và thực nghiệm; video có tiếng kèm slide, khoảng 10–15 phút, publish YouTube và nộp link. Note cũng nhắc 3 slide tóm tắt chủ đề, tiến độ, dataset, hướng tiếp cận.
+- Ghi chú của nhóm tại trang 18: seminar và mini-project nên cùng topic; mini-project tập trung vào bài toán nhóm làm và thực nghiệm; video có tiếng kèm slide, khoảng 10–15 phút, publish YouTube và nộp link. Note cũng nhắc 3 slide tóm tắt chủ đề, tiến độ, dataset, hướng tiếp cận.
 - `../0_mini_project_proposal.pdf`: Exact Search, LSH, HNSW, IVF; SIFT1M; L2; N = 10K, 100K, 500K, 1M; giữ 128 chiều; tính lại ground truth cho subset.
 - Giới hạn 3 slide được ghi rõ cho phần giới thiệu. Chưa có bằng chứng giới hạn tương tự cho slide final; dàn ý final dưới đây là đề xuất.
-- Đã có file proposal nhưng chưa xác nhận trạng thái nộp. Khi lập kế hoạch chưa có code; tiến độ triển khai cập nhật ở cuối file và các checkbox tương ứng.
+- Nhóm đã có file proposal nhưng chưa xác nhận trạng thái nộp. Khi lập kế hoạch chưa có code; tiến độ triển khai cập nhật ở cuối file và các checkbox tương ứng.
 
 ## 2. Mục tiêu và phạm vi
 
@@ -25,7 +27,7 @@ Ngày lập: 01/10/2026. Hạn nộp theo introduction: **12/12/2026**. Tỷ tr�
 | Hiệu năng | Query latency, QPS, index build time, index size và RAM nếu đo được |
 | Môi trường | Một môi trường CPU cố định trước; ghi CPU, RAM, OS, số luồng và phiên bản thư viện |
 
-Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không chứng minh tác động riêng của việc tăng số chiều, cũng không chứng minh distributed scalability. Không tự thêm Spark, GPU hoặc dataset khác vào phạm vi bắt buộc.
+Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không chứng minh tác động riêng của việc tăng số chiều, cũng không chứng minh distributed scalability. Nhóm giữ phạm vi đã chọn, chưa bổ sung Spark, GPU hoặc dataset khác.
 
 ## 3. Checklist triển khai
 
@@ -91,13 +93,13 @@ Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không ch
 - [x] Nêu giới hạn: một dataset, cố định dimension, phần cứng, tuning budget, chi phí build và workload tĩnh.
 - [x] Viết report LaTeX: bài toán → dữ liệu → phương pháp → thiết kế thực nghiệm → kết quả → thảo luận → hạn chế → tài liệu tham khảo; PDF 9 trang đã kiểm tra.
 - [x] Viết hướng dẫn cài đặt, tải dữ liệu, chạy smoke test, chạy benchmark và tái tạo biểu đồ.
-- [x] Chuẩn bị demo ngắn dùng cache; đã chạy 10K/1M, gắn nhãn replay kết quả đã ghi, không trình bày như live timing.
+- [x] Chuẩn bị demo ngắn dùng cache; đã chạy 10K/1M, gắn nhãn replay kết quả đã ghi, và phân biệt với đo live.
 
 ### M5 — Slide, video, đóng gói và nộp (04–05/12)
 
-Đã có [outline và kịch bản để review](SLIDE_OUTLINE_SCRIPT_REVIEW.md): 12 slide chính,
-14 phút, 3 slide dự phòng; phân vai và demo là đề xuất. Chờ review trước khi
-thiết kế slide, chưa đánh dấu bản nháp kịch bản là bản đã chốt.
+Nhóm đã có [outline và kịch bản để review](SLIDE_OUTLINE_SCRIPT_REVIEW.md): 12 slide chính,
+14 phút, 3 slide dự phòng; phân vai và demo là đề xuất. Nhóm sẽ thống nhất
+kịch bản trước khi thiết kế slide; hiện nội dung vẫn là bản nháp.
 
 - [ ] Làm slide final từ kết quả thật; không dùng nguyên proposal làm báo cáo final.
 - [ ] Soạn kịch bản 10–15 phút: bài toán/dữ liệu 2 phút; phương pháp/pipeline 2 phút; setup 2 phút; kết quả/demo 4–6 phút; kết luận 1–2 phút.
@@ -109,20 +111,20 @@ thiết kế slide, chưa đánh dấu bản nháp kịch bản là bản đã c
 
 ## 4. Vị trí đầu ra dự kiến
 
-Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạo.
+Nhóm dự kiến tổ chức các đầu ra theo cấu trúc dưới đây.
 
 | Thư mục | Nội dung |
 | --- | --- |
 | `src/` | Data loader, exact/ANN adapters, metrics, benchmark runner |
 | `config/` | Cấu hình dataset, seed, tham số và tài nguyên |
-| `experiments/` | Entry points chạy thí nghiệm và manifest |
+| `experiments/` | Entry points chạy thực nghiệm và manifest |
 | `outputs/` | Raw results, bảng tổng hợp, biểu đồ |
 | `reports/mini-project/` | Report, slide, script video, link nộp |
 | `docs/` | Hướng dẫn chạy, quyết định thiết kế và TODO |
 
 ## 5. Kiểm soát phạm vi và phối hợp seminar
 
-- Giữ cả Exact, LSH, HNSW, IVF trong kế hoạch vì proposal đã nêu đủ bốn hướng. Nếu không hoàn thành một hướng, ghi rõ phần thiếu và lý do; không âm thầm bỏ.
+- Nhóm giữ cả Exact, LSH, HNSW, IVF trong kế hoạch vì proposal đã nêu đủ bốn hướng. Nếu chưa hoàn thành một hướng, nhóm sẽ ghi rõ phần thiếu và lý do để phản ánh đúng phạm vi đã thực hiện.
 - Nếu chạy quá lâu: giảm grid và query tuning trước, đo dự toán runtime rồi mới tăng N; mọi giảm số query hoặc N cuối cùng phải được công bố trong report.
 - Không thêm dataset, GPU, distributed deployment trước khi hoàn thành benchmark cốt lõi và bộ hồ sơ nộp.
 - Chia sẻ định nghĩa, nguồn tài liệu và 1–2 hình kết quả đã xác minh cho [seminar](TODO_SEMINAR.md). Report và video mini-project tập trung vào những gì nhóm thực sự triển khai.
@@ -137,21 +139,21 @@ Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạ
 
 ## 7. Tiến độ triển khai ngày 01/10/2026
 
-- Đã tạo `.venv` Python 3.10.11, `requirement.txt` pin NumPy 2.2.6 và h5py 3.14.0; `pip check` đạt.
-- Đã triển khai `src/data/sift1m.py`, `config/sift1m.json`, loader và [hướng dẫn pipeline](DATA_PIPELINE.md).
+- Nhóm đã tạo `.venv` Python 3.10.11, `requirement.txt` pin NumPy 2.2.6 và h5py 3.14.0; `pip check` đạt.
+- Nhóm đã triển khai `src/data/sift1m.py`, `config/sift1m.json`, loader và [hướng dẫn pipeline](DATA_PIPELINE.md).
 - SIFT1M thật đã tải và validate: 1.000.000 × 128 base vectors, 10.000 × 128 queries, top-100 ground truth full-set; file raw 525.128.288 bytes.
-- Đã chuẩn bị bốn subset 10K/100K/500K/1M, kiểm tra tính lồng nhau, query split, ánh xạ ID và kiểm tra cache khi chạy lại.
-- 6 unit tests đạt. Không đánh dấu toàn bộ M0/M1 hoàn tất: chưa có smoke test ANN, chưa tính ground truth subset và chưa xác minh top-k full-set bằng exact search.
+- Nhóm đã chuẩn bị bốn subset 10K/100K/500K/1M, kiểm tra tính lồng nhau, query split, ánh xạ ID và kiểm tra cache khi chạy lại.
+- 6 unit tests đạt. Tại thời điểm này, nhóm chưa hoàn tất toàn bộ M0/M1: chưa có smoke test ANN, chưa tính ground truth subset và chưa xác minh top-k full-set bằng exact search.
 - Bước tiếp theo: exact search theo batch/chunk, ground truth subset + cache và kiểm tra tie-breaking trước khi triển khai ANN.
 
 ## 8. Cập nhật Exact Search và ground truth — 01/12/2026
 
 - **M1 hoàn tất**: bốn subset đều có exact top-10 cho 10.000 query, cache và xác minh đạt.
-- Đã bổ sung `src/search/exact.py`, `src/data/ground_truth.py`, `src/metrics.py`, `config/ground_truth.json` và threadpoolctl 3.6.0.
+- Nhóm đã bổ sung `src/search/exact.py`, `src/data/ground_truth.py`, `src/metrics.py`, `config/ground_truth.json` và threadpoolctl 3.6.0.
 - 16 unit tests đạt (10 tests Exact/ground truth/recall và 6 tests pipeline cũ); `pip check` đạt.
 - Vét cạn độc lập bằng direct subtraction + full sort trên 12 query/subset (48 trường hợp); kiểm tra lại khoảng cách của mọi neighbor trả về trên 40.000 hàng kết quả.
 - Full-set: strict ID Recall@10 = 0,99935; 65 query khác ID đều được chứng minh là tie tại ranh giới. Không có khác biệt ranked squared distances.
-- Đã nạp lại cả bốn cache và kiểm tra ID/query alignment cho đủ tám tổ hợp subset × tuning/evaluation.
+- Nhóm đã nạp lại cả bốn cache và kiểm tra ID/query alignment cho đủ tám tổ hợp subset × tuning/evaluation.
 - Xem [hướng dẫn](EXACT_GROUND_TRUTH.md) và [báo cáo xác minh](../reports/mini-project/EXACT_GROUND_TRUTH_VALIDATION.md).
 - **M2 hoàn thành nhánh Exact**, còn LSH/HNSW/IVF và runner benchmark. Chưa coi thời gian tạo ground truth là benchmark hiệu năng theo M3.
 
@@ -168,7 +170,7 @@ Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạ
 
 - Runner `experiments.benchmark_m3` và worker độc lập đã có; protocol tại [M3_BENCHMARK.md](M3_BENCHMARK.md).
 - LSH pilot tuning 10K đã tăng recall từ 0,3267 lên 0,9626 với L=32, K=4, w=500; không exact fallback. Rerank chia chunk giảm memory workspace.
-- Đã tuning và benchmark đủ Exact/LSH/HNSW/IVF trên 10K/100K/500K/1M; khóa mọi cấu hình trước evaluation. Audit đạt cho 22 cấu hình evaluation, kiểm tra checksum, query alignment, distances và tính lại recall từ raw predictions.
+- Nhóm đã tuning và benchmark đủ Exact/LSH/HNSW/IVF trên 10K/100K/500K/1M; khóa mọi cấu hình trước evaluation. Audit đạt cho 22 cấu hình evaluation, kiểm tra checksum, query alignment, distances và tính lại recall từ raw predictions.
 - Thiết kế evaluation: 256 query cố định từ split 9.000, 3 lần batch timing sau warm-up; 16 query × 3 cho single-query latency; RSS 20 ms và bundle size thực.
 - Run directory: `outputs/benchmark_m3/reference`. Checkpoint IVF 100K từng gặp file lock OneDrive; đã bổ sung retry atomic I/O và test, resume không thay thuật toán/tham số.
 - 31 unit tests đạt; `pip check` đạt. Kết quả giống nhau giữa ba repeat cùng cấu hình.
@@ -180,7 +182,7 @@ Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạ
 ## 11. Cấu hình đường dẫn riêng — 02/12/2026
 
 - Root máy nằm trong `.env` đã gitignore; `.env.example` dùng `PROJECT_ROOT=.`. JSON/log dùng placeholder, config dùng đường dẫn tương đối hoặc biến môi trường.
-- Đã che đường dẫn trong 74 artifact text cũ, giữ nguyên dữ liệu nhị phân và số đo; cập nhật checksum metadata. M3 lưu source snapshot lịch sử và audit lại 22 cấu hình đạt.
+- Nhóm đã che đường dẫn trong 74 artifact text cũ, giữ nguyên dữ liệu nhị phân và số đo; cập nhật checksum metadata. M3 lưu source snapshot lịch sử và audit lại 22 cấu hình đạt.
 - 35 tests đạt; cả bốn cache ground truth nạp lại được; `python -m experiments.check_paths` kiểm tra 177 file text chia sẻ và không tìm thấy root cá nhân đã cấu hình.
 - Xem [quy ước đường dẫn](LOCAL_PATHS.md). Không đưa `.env`, `.venv`, `tmp` hoặc `.git` vào gói source chia sẻ.
 
@@ -198,4 +200,4 @@ Các đường dẫn dưới đây là kế hoạch, chưa phải file đã tạ
 - Phân tích trade-off, batch/single latency, RSS/bundle, chi phí build và ước lượng hoàn vốn; công bố mẫu 256 evaluation query, giới hạn tuning một lượt và build một lần.
 - 36 tests và dependency check đạt; audit 22 cấu hình đạt; demo cache 10K/1M đạt. Biên dịch Tectonic thành công, render/kiểm tra đủ 9 trang; không có overfull box hay missing glyph ở bản cuối.
 - [Hướng dẫn M4 và demo](M4_REPORT_DEMO.md), [hướng dẫn LaTeX](../reports/mini-project/latex/README.md). M5 còn slide final, quay video và đóng gói/nộp bài; chưa đánh dấu hoàn tất.
-- Đã chỉnh giọng văn báo cáo thành bài tái lập thực nghiệm các phương pháp đã công bố; mục 7.2 viết theo ngôi tác giả, phân biệt hậu kiểm nội bộ với tái lập từ bên ngoài. Không tuyên bố khớp nguyên vẹn thiết lập/số đo của bài báo gốc. PDF và ZIP LaTeX đã biên dịch, kiểm tra lại; số liệu giữ nguyên.
+- Nhóm đã chỉnh giọng văn báo cáo thành bài tái lập thực nghiệm các phương pháp đã công bố; mục 7.2 viết theo ngôi tác giả, phân biệt hậu kiểm nội bộ với tái lập từ bên ngoài. Không tuyên bố khớp nguyên vẹn thiết lập/số đo của bài báo gốc. PDF và ZIP LaTeX đã biên dịch, kiểm tra lại; số liệu giữ nguyên.

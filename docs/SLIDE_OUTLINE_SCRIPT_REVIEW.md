@@ -1,6 +1,6 @@
 # Outline slide và kịch bản mini-project — bản chờ review
 
-Ngày soạn: 02/12/2026. **Trạng thái: đề xuất nội dung, chưa thiết kế slide.**
+Ngày soạn: 02/12/2026. **Trạng thái: nhóm đang rà soát nội dung, chưa thiết kế slide.**
 
 Nguồn chính: [final report](../reports/mini-project/final_report.pdf),
 [source LaTeX](../reports/mini-project/latex/main.tex) và
@@ -9,7 +9,7 @@ Nguồn chính: [final report](../reports/mini-project/final_report.pdf),
 ## 1. Định hướng trình bày
 
 Đây là bài **tái lập thực nghiệm các phương pháp đã công bố** trong điều kiện
-của nhóm. Lời dẫn dùng “chúng tôi”, trình bày việc nhóm đã làm và quan sát được.
+của nhóm. Nhóm dùng lời dẫn theo vai trò người thực hiện, trình bày cách chạy và những kết quả quan sát được.
 Không gọi đây là thuật toán mới, không nói đã tái lập nguyên vẹn số đo của một
 bài báo cụ thể, không gọi hậu kiểm của nhóm là kiểm chứng bởi bên độc lập.
 
@@ -17,12 +17,12 @@ Mạch kể: **tái lập điều gì → dữ liệu và cách đo → kết qu
 kết quả đã lưu → giới hạn và điều rút ra**. Phần lý thuyết chỉ đủ để hiểu thí
 nghiệm; không biến bài mini-project thành bài seminar.
 
-Đề xuất **12 slide chính, khoảng 14 phút**, dành thêm tối đa 1 phút dự phòng.
+Nhóm dự kiến **12 slide chính, khoảng 14 phút**, dành thêm tối đa 1 phút dự phòng.
 Thời gian dưới đây gồm nói, chỉ biểu đồ, chuyển slide và thao tác demo; cần tập
 thử để chốt tốc độ thực tế, không phải cam kết đọc lời dẫn đúng từng giây.
 Ba slide dự phòng không nằm trong phần trình bày chính.
 
-Phân vai đề xuất để review: Tuệ Linh trình bày slide 1–6 (6 phút 50 giây),
+Phân vai nhóm dự kiến: Tuệ Linh trình bày slide 1–6 (6 phút 50 giây),
 Thu Thủy trình bày slide 7–12 (7 phút 10 giây). Có thể đổi sau khi hai thành viên
 thống nhất; đây chưa phải phân công đã chốt.
 
@@ -31,7 +31,7 @@ thống nhất; đây chưa phải phân công đã chốt.
 | Slide | Tiêu đề dự kiến | Vai trò trong câu chuyện | Thời lượng | Mốc video |
 | --- | --- | --- | --- | --- |
 | 1 | Tái lập tìm kiếm tương tự trên SIFT1M | Giới thiệu đề tài và phạm vi | 40 giây | 00:00–00:40 |
-| 2 | Chúng tôi tái lập những gì? | Phân biệt phương pháp gốc và phần nhóm thực hiện | 60 giây | 00:40–01:40 |
+| 2 | Nhóm tái lập những gì? | Phân biệt phương pháp gốc và phần nhóm thực hiện | 60 giây | 00:40–01:40 |
 | 3 | Dữ liệu và ground truth theo từng subset | Giải thích nền tảng so sánh | 65 giây | 01:40–02:45 |
 | 4 | Bốn cách tìm top-10 | Tóm tắt cơ chế và implementation | 75 giây | 02:45–04:00 |
 | 5 | Chọn tham số trước, đánh giá sau | Làm rõ tuning, sampling và cách đo | 80 giây | 04:00–05:20 |
@@ -41,7 +41,7 @@ thống nhất; đây chưa phải phân công đã chốt.
 | 9 | LSH: recall tăng, tốc độ vẫn thấp | Phân tích một kết quả không thuận lợi | 70 giây | 09:10–10:20 |
 | 10 | Demo kết quả đã lưu và hậu kiểm | Minh họa ID, recall và khả năng truy nguyên | 110 giây | 10:20–12:10 |
 | 11 | Kết quả này có giới hạn gì? | Nêu độ bao phủ và trường hợp hụt ngưỡng | 65 giây | 12:10–13:15 |
-| 12 | Điều chúng tôi rút ra từ bài tái lập | Kết luận theo điều kiện đo | 45 giây | 13:15–14:00 |
+| 12 | Điều nhóm rút ra từ bài tái lập | Kết luận theo điều kiện đo | 45 giây | 13:15–14:00 |
 
 ## 3. Nội dung và lời dẫn từng slide
 
@@ -60,18 +60,18 @@ bài toán, không dùng hình này làm kết quả đo.
 
 **Lời dẫn:**
 
-> Chào thầy và các bạn. Chúng tôi là Tuệ Linh và Thu Thủy. Trong mini-project
-> này, chúng tôi tái lập việc áp dụng Exact Search, LSH, HNSW và IVF trên SIFT1M.
+> Chào thầy và các bạn. Nhóm là Tuệ Linh và Thu Thủy. Trong mini-project
+> này, nhóm tái lập việc áp dụng Exact Search, LSH, HNSW và IVF trên SIFT1M.
 > Mục tiêu của nhóm là hiểu khi nào việc chấp nhận kết quả gần đúng có thể giúp
 > tìm kiếm nhanh hơn, và phải đánh đổi bao nhiêu thời gian xây chỉ mục cũng như
 > bộ nhớ. Các phương pháp đều đã được công bố; phần trình bày tập trung vào
-> cách chúng tôi thực hiện và những gì quan sát được trong thiết lập của nhóm.
+> cách nhóm thực hiện và những gì quan sát được trong thiết lập của nhóm.
 
-**Chuyển ý:** “Trước hết, chúng tôi làm rõ phần nào được kế thừa và phần nào nhóm thực hiện.”
+**Chuyển ý:** “Trước hết, nhóm làm rõ phần nào được kế thừa và phần nào nhóm thực hiện.”
 
 **Nguồn:** Trang bìa và mục 1.1 của report.
 
-### Slide 2 — Chúng tôi tái lập những gì?
+### Slide 2 — Nhóm tái lập những gì?
 
 **Thông điệp:** Phạm vi tái lập là áp dụng và đối chiếu các phương pháp trong một thiết lập cụ thể.
 
@@ -89,13 +89,13 @@ Dòng cuối: “Thiết lập của nhóm khác công bố gốc; chưa đối 
 
 **Lời dẫn:**
 
-> Chúng tôi dựa vào LSH p-stable, HNSW và các implementation của Faiss. Với
+> Nhóm dựa vào LSH p-stable, HNSW và các implementation của Faiss. Với
 > LSH, nhóm cài đặt lại cơ chế hash và lấy candidate; với HNSW và IVF, chúng
 > tôi dùng implementation có sẵn của Faiss rồi đưa về cùng giao diện với
 > Exact. Phần thực hành của nhóm gồm xử lý dữ liệu, tạo ground truth theo từng
-> subset, chọn tham số và ghi nhận kết quả. Chúng tôi lấy dữ liệu từ
+> subset, chọn tham số và ghi nhận kết quả. Nhóm lấy dữ liệu từ
 > ANN-Benchmarks nhưng không chạy toàn bộ framework của họ. Vì phần cứng,
-> tham số và số query khác công bố gốc, chúng tôi xem đây là bài tái lập thực
+> tham số và số query khác công bố gốc, nhóm xem đây là bài tái lập thực
 > nghiệm các phương pháp trong điều kiện môn học, chưa phải xác nhận lại toàn
 > bộ kết quả định lượng của một bài báo cụ thể.
 
@@ -119,11 +119,11 @@ Dòng cuối: “Thiết lập của nhóm khác công bố gốc; chưa đối 
 
 **Lời dẫn:**
 
-> Dữ liệu gồm một triệu vector SIFT, mỗi vector có 128 chiều. Chúng tôi giữ
+> Dữ liệu gồm một triệu vector SIFT, mỗi vector có 128 chiều. Nhóm giữ
 > nguyên số chiều và tăng số lượng base vector từ 10 nghìn đến một triệu;
 > vì vậy phép so sánh này khảo sát quy mô theo số vector. Các subset được tạo
 > lồng nhau và giữ ánh xạ về ID gốc. Một điểm quan trọng là top-10 của một query
-> phụ thuộc tập base đang xét. Do đó, chúng tôi tính lại ground truth trên từng
+> phụ thuộc tập base đang xét. Do đó, nhóm tính lại ground truth trên từng
 > subset, thay vì dùng đáp án của tập một triệu cho các tập nhỏ. Query được
 > chia riêng cho tuning và evaluation. Trong benchmark cuối, nhóm dùng cùng
 > mẫu 256 query evaluation cho mọi phương pháp và quy mô.
@@ -152,16 +152,16 @@ Ghi chú: “ANN rerank bằng float64; LSH không exact fallback; IVF không d�
 **Lời dẫn:**
 
 > Exact tính khoảng cách đến toàn bộ base bằng phép toán ma trận, có chia batch
-> và chunk. Với LSH, chúng tôi đưa vector vào các hash bucket, lấy hợp candidate
+> và chunk. Với LSH, nhóm đưa vector vào các hash bucket, lấy hợp candidate
 > từ nhiều bảng rồi xếp hạng lại. HNSW dùng đồ thị phân cấp để tìm vùng chứa các
 > hàng xóm gần; IVF chia dữ liệu thành các lists và chỉ tìm trong một số lists
 > được chọn. Trong bài này, HNSW và IVF dùng Faiss; IVF là bản Flat, chưa nén bằng
-> product quantization. Các adapter ANN đều có bước rerank. Chúng tôi không
+> product quantization. Các adapter ANN đều có bước rerank. Nhóm không
 > thêm exact fallback cho LSH để che trường hợp thiếu candidate. Cũng cần lưu ý
 > các implementation có chi phí khác nhau, nên kết quả đo không chỉ phản ánh
 > riêng ý tưởng lý thuyết của thuật toán.
 
-**Chuyển ý:** “Để tránh chọn tham số từ kết quả cuối, chúng tôi tách việc tuning khỏi evaluation.”
+**Chuyển ý:** “Để tránh chọn tham số từ kết quả cuối, nhóm tách việc tuning khỏi evaluation.”
 
 **Nguồn:** Mục 1.3, 2.1 và 7.1 của report.
 
@@ -182,17 +182,17 @@ Dòng setup: “CPU, một luồng; build 1 lần/worker; single-query 16 query 
 
 **Lời dẫn:**
 
-> Chúng tôi chọn tham số trên tuning split theo hai ngưỡng recall là 0,90 và
+> Nhóm chọn tham số trên tuning split theo hai ngưỡng recall là 0,90 và
 > 0,95. Trong các ứng viên đạt ngưỡng, nhóm chọn cấu hình có thời gian quan sát
 > được thấp nhất rồi khóa lựa chọn trước khi đánh giá. Evaluation dùng cùng
 > 256 query, có warm-up và ba lượt đo; throughput lấy từ trung vị thời gian.
-> Chúng tôi đo single-query latency riêng, không suy từ QPS. Mỗi worker xây
+> Nhóm đo single-query latency riêng, không suy từ QPS. Mỗi worker xây
 > index một lần và đo RSS của process. Phần search timing gồm tìm candidate,
-> tìm kiếm và rerank, không gồm tải dữ liệu hay ghi file. Sau đo, chúng tôi nạp
+> tìm kiếm và rerank, không gồm tải dữ liệu hay ghi file. Sau đo, nhóm nạp
 > lại kết quả để kiểm tra tính nhất quán. Đây là hậu kiểm nội bộ của nhóm;
 > phần tuning timing chỉ một lượt mỗi ứng viên vẫn là một giới hạn của bài.
 
-**Chuyển ý:** “Với thiết lập đó, trước tiên chúng tôi nhìn vào kết quả ở quy mô một triệu vector.”
+**Chuyển ý:** “Với thiết lập đó, trước tiên nhóm nhìn vào kết quả ở quy mô một triệu vector.”
 
 **Nguồn:** Mục 2; cấu hình `config/benchmark_m3.json`.
 
@@ -221,7 +221,7 @@ của Hình 1, không nhét cả bốn panel cùng bảng.
 > recall khoảng 0,9633 và khoảng 2.816 query mỗi giây, tương ứng speedup batch
 > khoảng 127 lần. IVF đạt recall cao hơn, khoảng 0,9945, nhưng throughput thấp
 > hơn HNSW. LSH cũng vượt ngưỡng 0,95, tuy nhiên chậm hơn Exact trong
-> implementation của nhóm. Vì recall thực tế khác nhau, chúng tôi diễn giải
+> implementation của nhóm. Vì recall thực tế khác nhau, nhóm diễn giải
 > đây là so sánh tại một mức chất lượng tối thiểu, không phải khẳng định các
 > phương pháp đang cho kết quả có chất lượng hoàn toàn ngang nhau. Các số này
 > cũng chỉ áp dụng cho batch workload đã đo.
@@ -245,11 +245,11 @@ trong một khung chú thích. Trục QPS log, N ghi 10K/100K/500K/1M, đơn v�
 
 **Lời dẫn:**
 
-> Khi nhìn theo quy mô, chúng tôi thấy lợi thế ở một triệu vector không xuất
+> Khi nhìn theo quy mô, nhóm thấy lợi thế ở một triệu vector không xuất
 > hiện giống nhau ở tập nhỏ. Tại 10 nghìn, Exact có throughput cao hơn HNSW
 > và IVF ở các cấu hình chọn cho 0,95. Khi N lớn hơn, HNSW và IVF có lợi thế rõ
 > hơn trong run này. Tuy nhiên, các cấu hình có thể đổi theo N và thời gian chịu
-> ảnh hưởng tải nền; chúng tôi chưa suy ra độ phức tạp thuật toán từ bốn điểm
+> ảnh hưởng tải nền; nhóm chưa suy ra độ phức tạp thuật toán từ bốn điểm
 > này. Một phân biệt nữa là HNSW ở 1M có batch time khoảng 0,355 ms/query, trong
 > khi p50 của lời gọi từng query là khoảng 10,96 ms. Hai số đo trả lời hai câu
 > hỏi khác nhau, nên không dùng nghịch đảo QPS làm latency của một request.
@@ -283,7 +283,7 @@ MiB lên một trục. Nếu slide quá dày, để RSS/bundle vào bảng nhỏ
 > HNSW cần được cân nhắc cùng chi phí này. Về bộ nhớ, RSS ở đây gồm cả process,
 > input và workspace, không chỉ riêng index. Bundle trên đĩa lại gồm state
 > cần để adapter hoạt động, chẳng hạn base dùng cho rerank bên cạnh index Faiss.
-> Do đó chúng tôi không đồng nhất hai cột này. LSH có RSS thấp hơn Exact trong
+> Do đó nhóm không đồng nhất hai cột này. LSH có RSS thấp hơn Exact trong
 > run này nhưng query chậm hơn; chỉ nhìn một chỉ số tài nguyên cũng chưa đủ
 > để lựa chọn phương pháp.
 
@@ -307,19 +307,19 @@ Không nối các recall này thành một đường tăng trưởng duy nhất 
 
 **Lời dẫn:**
 
-> Với LSH, chúng tôi bắt đầu từ một preset có recall thấp. Trên cùng một nghìn
+> Với LSH, nhóm bắt đầu từ một preset có recall thấp. Trên cùng một nghìn
 > tuning query của tập 10K, thay đổi số bảng, số hash và độ rộng bucket giúp
 > recall tăng từ khoảng 0,3267 lên 0,9626. Nhưng kết quả evaluation ở 1M cho
 > thấy đạt ngưỡng recall chưa đủ: cấu hình chọn cho tập này vẫn chỉ đạt khoảng
 > 2,25 QPS. Nó phải rerank trung bình hơn 208 nghìn candidate mỗi query, tương
 > đương khoảng một phần năm base. Candidate lớn và chi phí dict/set là những
-> yếu tố chúng tôi cần xem xét thêm. Chưa có profiling tách riêng nên nhóm
+> yếu tố nhóm cần xem xét thêm. Chưa có profiling tách riêng nên nhóm
 > không định lượng đóng góp của từng nguyên nhân. Đây là giới hạn của cách
 > triển khai và cấu hình đã khảo sát, không phải kết luận chung rằng LSH luôn chậm.
 
-**Chuyển ý:** “Sau đây chúng tôi minh họa cách đối chiếu kết quả đã lưu của cả bốn phương pháp.”
+**Chuyển ý:** “Sau đây nhóm minh họa cách đối chiếu kết quả đã lưu của cả bốn phương pháp.”
 
-**Nguồn:** Mục 3, 5, 6.2; LSH pilot và metrics. Chưa có thí nghiệm multi-probe để trình bày.
+**Nguồn:** Mục 3, 5, 6.2; LSH pilot và metrics. Chưa có thực nghiệm multi-probe để trình bày.
 
 ### Slide 10 — Demo kết quả đã lưu và hậu kiểm
 
@@ -335,10 +335,10 @@ Không nối các recall này thành một đường tăng trưởng duy nhất 
 
 | Thời gian trong demo | Thao tác | Lời dẫn gợi ý |
 | --- | --- | --- |
-| 0–15 giây | Giữ slide mở đầu | “Phần demo này đọc lại kết quả đã lưu, không chạy tìm kiếm hay đo tốc độ mới. Chúng tôi dùng nó để minh họa đầu ra và cách đối chiếu.” |
+| 0–15 giây | Giữ slide mở đầu | “Phần demo này đọc lại kết quả đã lưu, không chạy tìm kiếm hay đo tốc độ mới. Nhóm dùng nó để minh họa đầu ra và cách đối chiếu.” |
 | 15–45 giây | Chạy lệnh 10K bên dưới; chỉ original query ID và top-10 | “Cả bốn phương pháp đang hiển thị cùng query ID gốc. Danh sách top-10 có thể khác nhau; recall được tính lại trên toàn bộ 256 query đã lưu so với kết quả Exact.” |
 | 45–80 giây | Chạy lệnh 1M; chỉ recall và recorded QPS | “Ở tập một triệu, các chỉ số khớp với bảng đã trình bày. Chữ recorded QPS cho biết đây là thời gian của run tham chiếu, không phải thời gian thực thi đoạn demo này.” |
-| 80–100 giây | Mở `reference/audit.json`, chỉ status và source verification | “Ngoài replay này, chúng tôi đã có bước hậu kiểm với base và ground truth, kiểm tra lại distances và recall. Đây vẫn là kiểm tra nội bộ của nhóm.” |
+| 80–100 giây | Mở `reference/audit.json`, chỉ status và source verification | “Ngoài replay này, nhóm đã có bước hậu kiểm với base và ground truth, kiểm tra lại distances và recall. Đây vẫn là kiểm tra nội bộ của nhóm.” |
 | 100–110 giây | Quay lại slide | “Các file được lưu để truy nguyên kết quả; việc chạy lại toàn bộ benchmark là một bước riêng.” |
 
 Lệnh chạy từ repository root:
@@ -353,7 +353,7 @@ cả hai lệnh trước buổi quay. Không cài package, tải dataset hay ch�
 trong phần demo. Nếu lỗi đọc file, dùng ảnh output đã chụp từ lần chạy thật và
 nói rõ đang xem output lưu sẵn; không dựng lại output giả.
 
-**Chuyển ý:** “Cuối cùng, chúng tôi nêu những giới hạn cần giữ khi diễn giải các kết quả này.”
+**Chuyển ý:** “Cuối cùng, nhóm nêu những giới hạn cần giữ khi diễn giải các kết quả này.”
 
 **Nguồn:** Mục 7.2; [hướng dẫn demo](M4_REPORT_DEMO.md); `experiments/demo_results.py`.
 
@@ -374,20 +374,20 @@ lựa chọn khác đã khóa trước; không dùng nó để thay lựa chọn
 
 **Lời dẫn:**
 
-> Các nhận xét của chúng tôi giới hạn trong một dataset, một số chiều và một
+> Các nhận xét của nhóm giới hạn trong một dataset, một số chiều và một
 > máy CPU. Mẫu evaluation có 256 query; tuning timing và build chưa được lặp
 > ở mức đầy đủ để loại bỏ nhiễu, và evaluation 10K từng được dùng ở bước smoke.
 > Các implementation cũng khác nhau giữa NumPy, Python và Faiss. Một trường
 > hợp cụ thể là HNSW 500K: cấu hình chọn cho ngưỡng 0,90 đạt trên tuning nhưng
-> chỉ đạt 0,89961 ở evaluation. Chúng tôi giữ nguyên lựa chọn và ghi nhận không
+> chỉ đạt 0,89961 ở evaluation. Nhóm giữ nguyên lựa chọn và ghi nhận không
 > đạt, thay vì chọn lại từ kết quả cuối. Vì những giới hạn đó, nhóm chưa khẳng
 > định khớp số đo của các bài báo gốc hoặc phương pháp nào tốt nhất cho mọi workload.
 
-**Chuyển ý:** “Trong phạm vi này, bài tái lập giúp chúng tôi rút ra ba nhận xét chính.”
+**Chuyển ý:** “Trong phạm vi này, bài tái lập giúp nhóm rút ra ba nhận xét chính.”
 
 **Nguồn:** Mục 3, 7.1; target comparisons, HNSW/500K/0,90.
 
-### Slide 12 — Điều chúng tôi rút ra từ bài tái lập
+### Slide 12 — Điều nhóm rút ra từ bài tái lập
 
 **Thông điệp:** Chọn phương pháp dựa trên chất lượng, chế độ query và chi phí vòng đời index.
 
@@ -395,7 +395,7 @@ lựa chọn khác đã khóa trước; không dùng nó để thay lựa chọn
 
 1. Exact là mốc kiểm tra và vẫn cạnh tranh ở tập nhỏ.
 2. HNSW/IVF có lợi thế khác nhau về throughput và build trong run này.
-3. LSH nhắc chúng tôi kiểm tra cả candidate/chi phí thực thi, không chỉ recall.
+3. LSH nhắc nhóm kiểm tra cả candidate/chi phí thực thi, không chỉ recall.
 
 Dòng cuối: “Kết luận trong thiết lập của nhóm; cần đối chiếu thêm khi thay workload.”
 
@@ -404,13 +404,13 @@ chưa đặt QR hoặc URL repository khi chưa có địa chỉ công khai đư
 
 **Lời dẫn:**
 
-> Qua bài tái lập, chúng tôi hiểu rõ hơn việc chọn ANN không chỉ là tìm QPS
+> Qua bài tái lập, nhóm hiểu rõ hơn việc chọn ANN không chỉ là tìm QPS
 > lớn nhất. Exact vẫn cần làm mốc kiểm tra và có tốc độ cạnh tranh ở quy mô
 > nhỏ. Trong run này, HNSW có throughput cao ở tập lớn, còn IVF build nhanh
 > hơn và giữ recall cao. Với LSH, tuning tăng recall nhưng chưa đem lại lợi thế
-> tốc độ cho implementation của nhóm. Những kết quả này giúp chúng tôi liên
+> tốc độ cho implementation của nhóm. Những kết quả này giúp nhóm liên
 > hệ cơ chế của từng phương pháp với cách đo thực tế, trong phạm vi dữ liệu
-> và phần cứng đã sử dụng. Chúng tôi xin cảm ơn thầy và các bạn.
+> và phần cứng đã sử dụng. Nhóm xin cảm ơn thầy và các bạn.
 
 **Nguồn:** Mục 6 và 7.3 của report.
 
@@ -441,17 +441,16 @@ batch throughput, không phải số query hòa vốn đo trực tiếp.
   thập phân và dấu chấm hàng nghìn nhất quán. Không đổi QPS thành latency.
 - Đặt nguồn ngắn ở chân slide lý thuyết/dữ liệu và kết quả; trích dẫn đầy đủ ở A3.
   Path sử dụng tương đối, không có tên thư mục máy cá nhân.
-- Các cụm nên dùng: “trong thiết lập của chúng tôi”, “cấu hình đã khảo sát”,
-  “hậu kiểm nội bộ”, “tái lập thực nghiệm”. Tránh “thuật toán chúng tôi đề xuất”,
+- Các cụm nên dùng: “trong thiết lập của nhóm”, “cấu hình đã khảo sát”,
+  “hậu kiểm nội bộ”, “tái lập thực nghiệm”. Tránh “thuật toán nhóm đề xuất”,
   “chứng minh HNSW tốt nhất”, “đã tái lập hoàn toàn bài báo”, “đã kiểm chứng độc lập”.
 
-## 6. Những điểm cần bạn review trước khi làm slide
+## 6. Những điểm nhóm cần thống nhất trước khi làm slide
 
-1. Mạch 12 slide và thời lượng khoảng 14 phút có phù hợp không?
-2. Phân vai Linh 1–6, Thủy 7–12 có phù hợp với hai thành viên không?
-3. Bạn muốn giữ demo terminal khoảng 1 phút 50 giây, hay thay bằng output chụp sẵn?
-4. Mức độ chi tiết ở slide 8–9 có vừa sức trình bày không, hay cần rút bảng để
-   tăng thời gian giải thích?
+1. Chốt mạch 12 slide và thời lượng khoảng 14 phút sau khi tập thử.
+2. Thống nhất phân vai Linh 1–6, Thủy 7–12 hoặc điều chỉnh theo phần mỗi thành viên phụ trách.
+3. Chọn demo terminal khoảng 1 phút 50 giây hoặc output chụp sẵn từ lần chạy thật.
+4. Rà lại mức độ chi tiết ở slide 8–9; rút bảng nếu cần thêm thời gian giải thích.
 
-Sau khi bạn review, mới chốt nội dung và thiết kế slide. Tài liệu này chưa
-đánh dấu phần làm slide hoặc quay video trong TODO là hoàn tất.
+Nhóm chốt nội dung và thiết kế slide sau khi thống nhất các điểm trên. Bản nháp
+này chưa thay đổi trạng thái hoàn thành slide hoặc quay video trong TODO.

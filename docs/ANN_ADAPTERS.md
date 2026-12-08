@@ -1,5 +1,7 @@
 # LSH, HNSW, IVF và giao diện tìm kiếm chung
 
+Nhóm dùng chung giao diện tìm kiếm cho Exact, LSH, HNSW và IVF để đối chiếu kết quả trên cùng dữ liệu. Tài liệu này mô tả các adapter và cách chạy lại bước kiểm tra 10K.
+
 ## Chạy kiểm tra subset 10K
 
 Từ repository root, dùng môi trường đã chuẩn bị:

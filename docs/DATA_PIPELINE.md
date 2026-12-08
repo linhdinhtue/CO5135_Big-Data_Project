@@ -1,8 +1,10 @@
 # Môi trường và pipeline SIFT1M
 
+Nhóm chuẩn bị SIFT1M theo quy trình dưới đây để các lần chạy lại dùng cùng dữ liệu, subset và query split.
+
 ## Phạm vi
 
-Giai đoạn này thiết lập môi trường Python, tải SIFT1M, kiểm tra schema/nội dung,
+Ở giai đoạn dữ liệu, nhóm thiết lập môi trường Python, tải SIFT1M, kiểm tra schema/nội dung,
 chuẩn hóa float32, tạo subset lồng nhau và tách query tuning/evaluation.
 Exact ground truth subset được triển khai ở bước riêng, xem
 [Exact Search và ground truth](EXACT_GROUND_TRUTH.md). Các adapter ANN đã có
@@ -25,10 +27,10 @@ test dùng unittest có sẵn trong Python. Python mục tiêu: 3.10, Windows x6
 Không cần sửa execution policy hoặc activate PowerShell environment.
 Linux/macOS dùng `.venv/bin/python` thay `.venv\Scripts\python.exe`.
 
-Các phiên bản được kiểm tra tại nguồn phát hành:
+Nhóm đối chiếu phiên bản thư viện với các trang phát hành:
 [NumPy](https://pypi.org/project/numpy/2.2.6/) và
 [h5py](https://pypi.org/project/h5py/3.14.0/).
-Việc chọn các phiên bản này không hàm ý đây là phiên bản mới nhất.
+Đây là các phiên bản nhóm dùng cho môi trường đã chạy, không nhất thiết là bản mới nhất.
 
 ## 2. Chạy pipeline
 
@@ -74,8 +76,8 @@ ground-truth neighbor bằng exact search.
 
 Raw manifest lưu URL, thời điểm tải UTC, SHA-256, số byte, shape và dtype.
 `expected_sha256: null` nghĩa là chưa có checksum độc lập từ nhà phát hành;
-SHA-256 tự tính phục vụ truy nguyên và phát hiện thay đổi, không được mô tả
-như đã đối chiếu checksum chính thức. Có thể điền checksum đáng tin cậy vào config.
+Nhóm tự tính SHA-256 để truy nguyên và phát hiện thay đổi; nhóm chưa đối chiếu
+với checksum chính thức của nhà phát hành. Có thể điền checksum đáng tin cậy vào config.
 
 ## 4. Subsets và query split
 

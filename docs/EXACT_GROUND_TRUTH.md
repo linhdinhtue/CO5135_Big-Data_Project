@@ -1,5 +1,7 @@
 # Exact Search và ground truth cho SIFT1M
 
+Nhóm dùng Exact Search để tính đáp án tham chiếu riêng cho từng subset. Các lệnh và quy ước dưới đây phục vụ việc tạo lại, nạp và kiểm tra ground truth.
+
 ## Phạm vi đã triển khai
 
 - `src/search/exact.py`: exhaustive L2 baseline với `build(base, config)` và `search(queries, k)`.
@@ -51,7 +53,7 @@ về ground truth. Adapter ExactSearch vẫn nhận dữ liệu thực finite v�
 floating point thông thường.
 
 API trả `squared_distances`, không lấy căn trong search. Khi so với `fullset_distances.npy`
-(Euclidean L2 float32), lấy căn squared distances. Không được so trực tiếp hai đơn vị.
+(Euclidean L2 float32), lấy căn squared distances. Nhóm quy đổi về cùng đơn vị trước khi đối chiếu.
 
 Tham khảo API nền tảng:
 [NumPy partition](https://numpy.org/doc/2.2/reference/generated/numpy.partition.html)
@@ -66,13 +68,12 @@ là 128 × 32.768 × 8 bytes = 32 MiB. Partition có thêm bản sao cùng kích
 ngoài các buffer BLAS và mảng top-k nhỏ.
 
 Base float64 có thể chiếm khoảng 1,024 GB ở N=1M, bên cạnh raw/memory map, bản sao
-float32 tạm khi build và các buffer khác. Đây là giới hạn distance workspace, không
-phải tuyên bố tổng RSS chỉ 32 MiB. Chưa đo peak RAM trong đợt ground-truth này.
+float32 tạm khi build và các buffer khác. Con số này chỉ mô tả distance workspace; tổng RSS còn gồm các phần bộ nhớ khác. Chưa đo peak RAM trong đợt ground-truth này.
 
 Manifest ghi build time và ground-truth search time. Đây là thời gian một lần tạo
 ground truth, chưa warm-up/lặp đo theo quy trình benchmark; không dùng làm bảng kết
 luận tốc độ Exact vs ANN. Thời gian chuẩn bị ground truth phải nằm ngoài query time
-của ANN trong các thí nghiệm tiếp theo.
+của ANN trong các thực nghiệm tiếp theo.
 
 ## Cache và quy ước ID
 
@@ -107,7 +108,7 @@ truth hiện hành nằm trong các manifest và verification của bước này
 nếu chạy `--sizes 10000`, summary chỉ bao gồm subset đó. Cache/verification của các
 subset khác vẫn còn, không bị xóa.
 
-## Dùng trong benchmark tiếp theo
+## Dùng ground truth trong benchmark
 
 ```python
 from src.data.sift1m import ROOT, load_config, load_subset, prepare

@@ -1,5 +1,7 @@
 # M3: tuning, benchmark lặp và đo bộ nhớ
 
+Nhóm ghi lại quy trình tuning, đo lặp và đo bộ nhớ đã dùng cho M3. Khi chạy lại thực nghiệm, nhóm giữ nguyên query split và cấu hình của run để đối chiếu kết quả.
+
 ## Chạy từ repository root
 
 ```powershell
@@ -42,11 +44,11 @@ source adapter; không ghi đè trial cũ đã hoàn tất.
 | Tiến trình | Worker riêng theo method/N; chạy tuần tự |
 
 Số query được chủ động lấy mẫu để chạy đủ 4 quy mô với đo lặp trong ngân sách thời
-gian của máy. Không mô tả kết quả này là đã benchmark đủ 9.000 evaluation queries.
+gian của máy. Nhóm chỉ báo cáo kết quả trên mẫu này, chưa đo đủ 9.000 evaluation queries.
 Các chỉ số latency từ 48 mẫu không phải bằng chứng SLA hoặc p99 production.
 
 M2 đã dùng evaluation 10K để smoke check; M3 không dùng các số đó để chọn tham số.
-Không tuyên bố evaluation 10K hoàn toàn chưa từng được xem. Với mỗi run M3, không
+Vì vậy, nhóm không xem evaluation 10K là tập hoàn toàn chưa từng được quan sát. Với mỗi run M3, không
 job evaluation nào bắt đầu trước khi `selection.json` chứa mọi lựa chọn của cả 4 N
 được ghi; từng worker kiểm tra checksum selection trước khi chạy.
 
@@ -60,7 +62,7 @@ job evaluation nào bắt đầu trước khi `selection.json` chứa mọi lự
 - IVF: nlist=max(100,floor(sqrt(N))), training chỉ từ base, tối đa 100K vector;
   nprobe ∈ {4,16,64,128}, cắt ở nlist và loại trùng; rerank 32 candidates.
 - Tuning query timing một lượt/cấu hình sau warm-up, nên tiêu chí “nhanh nhất” có
-  nhiễu và chỉ trong grid đã khảo sát. Không khẳng định tối ưu toàn cục.
+  nhiễu và chỉ áp dụng trong grid nhóm đã khảo sát, chưa bảo đảm tối ưu toàn cục.
 - Nếu không cấu hình nào đạt một ngưỡng, lưu rõ `target_met_on_tuning=false` và dùng
   cấu hình recall tốt nhất để ghi nhận giới hạn, không báo như đã đạt ngưỡng.
 - Nếu evaluation không đạt ngưỡng dù tuning đạt, bảng so sánh ghi “Không đạt” và
@@ -144,5 +146,5 @@ helper I/O không nằm trong bộ hash đó.
 ## Trạng thái và báo cáo
 
 Sau khi run/audit hoàn tất, xem `reports/mini-project/M3_BENCHMARK.md` cùng metrics CSV.
-M4 (biểu đồ, phân tích sâu, final report) là phần tiếp theo; không tự coi benchmark
-trên một dataset/một máy là kết luận tổng quát cho mọi ANN workload.
+Nhóm dùng kết quả này để tổng hợp biểu đồ và báo cáo M4. Phạm vi một dataset
+và một máy chưa đủ để kết luận cho mọi workload ANN.

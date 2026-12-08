@@ -1,5 +1,7 @@
 # Kiểm tra và tái lập kết quả
 
+Nhóm lưu kết quả tham chiếu cùng cấu hình và mã nguồn để chạy lại hoặc kiểm tra các số liệu đã đưa vào báo cáo. Tài liệu tách riêng việc đọc kết quả đã lưu, hậu kiểm và thực hiện một lượt đo mới.
+
 ## Cấu trúc dùng chung
 
 ```text
@@ -32,7 +34,7 @@ Mở `reports/mini-project/M3_BENCHMARK.md` và CSV trong `reference` để xem 
 Audit đầy đủ cần source, các file `result_*.npz` trong run và dữ liệu SIFT1M/ground
 truth. Raw NPZ đang gitignore: khi chia sẻ phải gửi cả thư mục reference (bao gồm
 NPZ), hoặc dùng gói `reference-results.zip` do lệnh export bên dưới tạo. Giải nén
-gói tại repository root. Chỉ clone Git không bảo đảm có đủ raw predictions.
+gói tại repository root. Raw predictions nằm trong gói kết quả riêng, nên clone Git chưa đủ cho bước hậu kiểm này.
 
 Chạy từ repository root, Python 3.10, môi trường Windows đã kiểm chứng:
 
@@ -50,7 +52,7 @@ cần chạy lại benchmark nhiều giờ chỉ để audit. Nếu đã có dat
 pipeline dùng lại chúng. Path tương đối hỗ trợ di chuyển repo; chưa khẳng định
 timing hoặc dependency của mọi hệ điều hành sẽ giống môi trường Windows này.
 
-## Chạy thí nghiệm mới
+## Chạy lại thực nghiệm trong run mới
 
 ```powershell
 .\.venv\Scripts\python.exe -m experiments.lsh_pilot
@@ -69,7 +71,7 @@ chọn và timing giữa các máy có thể khác; không dùng kết quả eva
 Protocol hiện dùng 256 query evaluation, 3 repeat, một luồng; xem manifest và
 `docs/M3_BENCHMARK.md` để biết giới hạn. Thời gian UTC chỉ là dấu thời gian metadata.
 
-## Phân tích bổ sung và thí nghiệm D (sau review 04/12/2026)
+## Phân tích bổ sung và thực nghiệm D (sau review 04/12/2026)
 
 ```powershell
 # Chỉ đọc reference đã audit, không cần dataset (vài giây):

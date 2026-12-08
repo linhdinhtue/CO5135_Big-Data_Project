@@ -1,4 +1,6 @@
-# TODO cải thiện mini-project (sau review 04/12/2026)
+# Công việc nhóm bổ sung cho mini-project (sau review 04/12/2026)
+
+Nhóm dùng checklist này để theo dõi các phần cần bổ sung sau khi tự rà soát mini-project. Những mục đã hoàn thành được giữ cùng kết quả tương ứng; các mục chưa đánh dấu vẫn là phần việc còn lại.
 
 Căn cứ: [MINI_PROJECT_REVIEW.md](MINI_PROJECT_REVIEW.md). Hạn nộp 12/12/2026, mục
 tiêu nội bộ chốt package 11/12.
@@ -12,10 +14,10 @@ tiêu nội bộ chốt package 11/12.
 > ~1,2 KB/vector → máy 16 GiB chứa tối đa ~14M vector nếu không nén.
 > Còn lại: slide/video (C, E), D4/D5 tùy chọn, mục hành chính E.
 
-**Nguyên tắc:**
+**Cách nhóm thực hiện:**
 - Phần đã hợp lý thì giữ nguyên (mục A).
 - Khai thác tối đa kết quả đã có trong `outputs/benchmark_m3/reference/` (mục B).
-- Chỉ chạy thí nghiệm mới cho những gì dữ liệu cũ **không trả lời được** (mục D),
+- Chỉ chạy thực nghiệm mới cho những gì dữ liệu cũ **không trả lời được** (mục D),
   và tái sử dụng mọi thứ đã có thay vì làm lại: subset, ground truth cache,
   query split, 256 evaluation query IDs, tham số đã chốt (`selection.json`),
   khung worker/validator/audit. Không chạy lại toàn bộ M3.
@@ -30,12 +32,12 @@ tiêu nội bộ chốt package 11/12.
 | Protocol M3 (tuning tách evaluation, chốt trước, warm-up, 3 repeat) | Đúng phương pháp luận |
 | Run `reference`, `metrics.csv`, `target_comparisons.csv`, audit | Là nguồn số liệu của toàn bộ report; không ghi đè |
 | Kết luận chính: HNSW nhanh nhất ở N lớn, IVF build rẻ, LSH (bản này) chậm | Khớp số liệu và tài liệu |
-| Ghi "không đạt" HNSW 500K @0,90 | Trung thực, là điểm cộng |
+| Ghi "không đạt" HNSW 500K @0,90 | Giữ đúng kết quả quan sát được |
 | Ước lượng hoàn vốn build, mục giới hạn trong report | Hợp lý |
 
 ## B. Phân tích thêm từ kết quả đã có (ưu tiên cao, không đo mới)
 
-Gợi ý triển khai: một script `experiments/m4_extra_analysis.py` chỉ **đọc**
+Nhóm triển khai một script `experiments/m4_extra_analysis.py` chỉ **đọc**
 `outputs/benchmark_m3/reference/` (metrics.csv, `tune_*/result.json`,
 `eval_*/result.json`, `lsh_pilot.json`), sinh bảng/hình `.tex` vào
 `reports/mini-project/latex/generated/` + provenance (SHA input), giống
@@ -74,7 +76,7 @@ Từ 4 điểm N (cấu hình 0,95), hồi quy log–log `metric ∝ N^b`:
       nghiệm**, không phải chứng minh độ phức tạp. HNSW b < 0 là do overhead cố định
       (xem B3), không có nghĩa nhanh hơn khi N tăng.
 
-Đây là phần trả lời trực tiếp câu hỏi chính của đề tài ("khi tăng N…") → tăng điểm rõ.
+Phần này giúp nhóm mô tả rõ hơn xu hướng theo N trong các cấu hình đã đo.
 
 ### B3. Diễn giải single-query latency bằng bằng chứng sẵn có
 
@@ -113,8 +115,8 @@ Bundle/vector ở 1M: HNSW ≈ 1.176 B, IVF ≈ 1.041 B, Exact ≈ 1.040 B, LSH 
       Bảng/đoạn ngắn: cấu hình nào nhiễu nhất, có ảnh hưởng kết luận không (so với
       khoảng cách giữa method thường là 5–100×).
 - [x] Chỉ ra điểm tuning nghịch lý do đo 1 lượt (IVF 10K: nprobe 4 → 1.308 QPS <
-      nprobe 16 → 2.522 QPS) → minh họa vì sao evaluation phải lặp 3 lần. Biến điểm
-      yếu thành phần thảo luận phương pháp luận.
+      nprobe 16 → 2.522 QPS) → minh họa vì sao evaluation phải lặp 3 lần. Nhóm đưa trường hợp này
+      vào phần thảo luận về cách đo.
 
 ### B6. Phân tích sâu LSH từ dữ liệu pilot
 
@@ -128,7 +130,7 @@ Bundle/vector ở 1M: HNSW ≈ 1.176 B, IVF ≈ 1.041 B, Exact ≈ 1.040 B, LSH 
 ## C. Cập nhật report và slide (bắt buộc sau B)
 
 - [x] `reports/mini-project/latex/main.tex`: thêm B1 (thay/bổ sung hình Recall–QPS),
-      B2, B3, B4, B5 ngắn gọn và mục "Thí nghiệm bổ sung" cho D1–D3 (ghi rõ là run
+      B2, B3, B4, B5 ngắn gọn và mục "Thực nghiệm bổ sung" cho D1–D3 (ghi rõ là run
       khác reference); giữ nguyên các bảng và số reference cũ.
 - [x] Sửa phần "Batch và single-query…" và "Biến thiên giữa các quy mô đo" theo B2/B3.
 - [x] Biên dịch lại PDF, cập nhật `final_report_latex.zip`, kiểm tra số trong text
@@ -139,7 +141,7 @@ Bundle/vector ở 1M: HNSW ≈ 1.176 B, IVF ≈ 1.041 B, Exact ≈ 1.040 B, LSH 
 - [ ] Slide dự phòng Q&A: HNSW 500K hụt 0,90; vì sao p50 cao; vì sao LSH chậm;
       exact float64 vs Faiss float32 (xem D2).
 
-## D. Thí nghiệm bổ sung (chạy mới, tái sử dụng tối đa)
+## D. Thực nghiệm bổ sung (chạy mới, tái sử dụng tối đa)
 
 Một script `experiments/supplementary.py`, kết quả ghi `outputs/supplementary/<run>/`
 (metrics.csv + manifest: versions, hardware, source SHA, query IDs). **Bổ sung**
@@ -188,7 +190,7 @@ batch 128, warm-up 16, 3 repeat). **Không đo lại** batch QPS/recall/build/RS
 - [ ] Video 10–15 phút, upload YouTube, kiểm tra link ở tab ẩn danh.
 - [ ] Đóng gói (không kèm dữ liệu lớn, `.venv`, `.env`), nộp trước 12/12, lưu xác nhận.
 
-## Lịch đề xuất
+## Lịch nhóm dự kiến
 
 | Ngày | Việc | Phụ trách |
 | --- | --- | --- |

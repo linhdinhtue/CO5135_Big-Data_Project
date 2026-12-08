@@ -1,5 +1,7 @@
 # Reading matrix — Seminar ANN Search at Scale
 
+Nhóm lập bảng đọc để theo dõi nguồn, phần đã đối chiếu và luận điểm dự kiến sử dụng trong seminar. Việc có một nguồn trong danh sách không đồng nghĩa nhóm đã đọc hoặc xác minh toàn bộ nội dung.
+
 Ngày lập: 04/12/2026. Dùng cho seminar CO5135 (topic 13: *Finding similar
 high-dimensional Items for big data sets*).
 

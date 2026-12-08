@@ -1,0 +1,8 @@
+\begin{tabular}{lrrrrr}\toprule
+Method & Bundle B/vector & RSS B/vector & 10M (GiB) & 100M (GiB) & 1B (GiB)\\\midrule
+EXACT & 1.040 & 1.734 & 9,7 & 96,9 & 968,6\\
+LSH & 683 & 1.495 & 6,4 & 63,6 & 636,1\\
+HNSW & 1.176 & 1.829 & 11,0 & 109,5 & 1.095,5\\
+IVF & 1.041 & 1.816 & 9,7 & 96,9 & 969,1\\
+\midrule Raw float32 128-D & 512 & -- & 4,8 & 47,7 & 476,8\\
+\bottomrule\end{tabular}

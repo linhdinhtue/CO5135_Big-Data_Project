@@ -1,0 +1,43 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2,horizontal sep=1.65cm,vertical sep=1.8cm},width=7.15cm,height=5.65cm,grid=major,tick label style={font=\footnotesize},label style={font=\small},title style={font=\small}]
+\nextgroupplot[ymode=log,xmin=0.68,xmax=1.01,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 10,000}]
+\addplot+[color=blue!75!black,mark=*,mark size=1.4pt,thin,dashed] coordinates {(0.919921875,2021.24678) (0.981640625,1706.07182) (0.996875,1744.75466) (1,876.149433) (1,1285.7376)};
+\addplot+[color=teal!80!black,mark=diamond*,mark size=1.4pt,thin,dashed] coordinates {(0.800390625,1307.56277) (0.987109375,2522.05319) (1,1546.02816) (1,2143.25123)};
+\addplot+[color=orange!85!black,mark=triangle*,mark size=1.4pt,thin,dashed,only marks] coordinates {(0.849609375,219.313839) (0.959765625,49.2595302)};
+\addplot+[color=black,mark=square*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(1,1273.36956)};
+\addplot+[color=orange!85!black,mark=triangle*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.965625,103.620601)};
+\addplot+[color=blue!75!black,mark=*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.930078125,3018.5262) (0.998828125,1102.70775)};
+\addplot+[color=teal!80!black,mark=diamond*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.986328125,885.565864)};
+\draw[dotted,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.68,xmax=1.01,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 100,000}]
+\addplot+[color=blue!75!black,mark=*,mark size=1.4pt,thin,dashed] coordinates {(0.8515625,3199.12424) (0.93671875,3062.28154) (0.9796875,1800.29522) (0.995703125,1226.25038) (0.998828125,957.804592)};
+\addplot+[color=teal!80!black,mark=diamond*,mark size=1.4pt,thin,dashed] coordinates {(0.74140625,2754.40597) (0.962109375,1925.51564) (0.999609375,704.23252) (1,391.229192)};
+\addplot+[color=orange!85!black,mark=triangle*,mark size=1.4pt,thin,dashed,only marks] coordinates {(0.926171875,21.1365967) (0.98359375,7.25254063)};
+\addplot+[color=black,mark=square*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(1,301.112635)};
+\addplot+[color=orange!85!black,mark=triangle*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.932421875,18.92655) (0.98984375,13.1638877)};
+\addplot+[color=blue!75!black,mark=*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.944921875,3956.14245) (0.981640625,1438.19982)};
+\addplot+[color=teal!80!black,mark=diamond*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.9671875,1542.99408)};
+\draw[dotted,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.68,xmax=1.01,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 500,000}]
+\addplot+[color=blue!75!black,mark=*,mark size=1.4pt,thin,dashed] coordinates {(0.805859375,5178.55915) (0.91171875,3351.63641) (0.96171875,2312.69852) (0.988671875,1133.34012) (0.998046875,1054.37963)};
+\addplot+[color=teal!80!black,mark=diamond*,mark size=1.4pt,thin,dashed] coordinates {(0.699609375,2733.17682) (0.93828125,1042.58979) (0.99765625,334.964453) (1,137.797291)};
+\addplot+[color=orange!85!black,mark=triangle*,mark size=1.4pt,thin,dashed,only marks] coordinates {(0.954296875,4.86809171) (0.991015625,2.24434296)};
+\addplot+[color=black,mark=square*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(1,40.1707634)};
+\addplot+[color=orange!85!black,mark=triangle*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.95390625,6.14380947)};
+\addplot+[color=blue!75!black,mark=*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.899609375,4357.63966) (0.967578125,3047.66258)};
+\addplot+[color=teal!80!black,mark=diamond*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.9421875,1170.98108) (0.99921875,311.558517)};
+\draw[dotted,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+
+\nextgroupplot[ymode=log,xmin=0.68,xmax=1.01,ymin=1,ymax=10000,xlabel={Recall@10},ylabel={QPS (query/s)},legend pos=south west,title={N = 1,000,000}]
+\addplot+[color=blue!75!black,mark=*,mark size=1.4pt,thin,dashed] coordinates {(0.80546875,4428.8512) (0.89765625,3336.72654) (0.961328125,2490.97508) (0.98828125,1039.41705) (0.997265625,708.598931)};
+\addplot+[color=teal!80!black,mark=diamond*,mark size=1.4pt,thin,dashed] coordinates {(0.705078125,2558.64136) (0.93203125,819.658747) (0.99609375,152.700888) (0.999609375,100.206645)};
+\addplot+[color=orange!85!black,mark=triangle*,mark size=1.4pt,thin,dashed,only marks] coordinates {(0.96015625,2.21761559) (0.991796875,1.30089476)};
+\addplot+[color=black,mark=square*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(1,22.1150993)};
+\addplot+[color=orange!85!black,mark=triangle*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.96015625,2.25131259)};
+\addplot+[color=blue!75!black,mark=*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.96328125,2815.97494)};
+\addplot+[color=teal!80!black,mark=diamond*,only marks,mark size=3pt,mark options={draw=black}] coordinates {(0.926171875,766.836479) (0.99453125,227.375878)};
+\draw[dotted,gray] (axis cs:0.95,1)--(axis cs:0.95,10000);
+\end{groupplot}\end{tikzpicture}
+\par\smallskip{\small Nét đứt: toàn bộ grid tuning (256 tuning query, 1 lượt đo). Điểm viền đen: cấu hình đã chốt, đo trên evaluation (3 lượt). \textcolor{black}{$\blacksquare$ EXACT}\quad\textcolor{orange!85!black}{$\blacktriangle$ LSH}\quad\textcolor{blue!75!black}{$\bullet$ HNSW}\quad\textcolor{teal!80!black}{$\blacklozenge$ IVF}}

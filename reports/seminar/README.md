@@ -1,5 +1,7 @@
 # Seminar CO5135 — ANN Search at Scale
 
+Nhóm lưu outline, slide và tài liệu tổng quan seminar trong thư mục này. Các file hiện là bản nháp; nhóm tiếp tục đối chiếu nguồn và tập trình bày trước khi quay video.
+
 | File | Nội dung |
 | --- | --- |
 | `SEMINAR_OUTLINE_SCRIPT.md` | Outline 14 slide, lời dẫn, phân vai, hỏi đáp |
@@ -15,4 +17,4 @@ cd reports/seminar/latex && xelatex main.tex && xelatex main.tex && mv main.pdf 
 ```
 
 Trạng thái: **bản nháp v1 (04/12/2026)**. Trích dẫn chưa được đối chiếu toàn văn —
-xem cảnh báo đầu `reading-matrix.md` trước khi quay/nộp.
+nhóm theo dõi phần còn cần kiểm tra ở đầu `reading-matrix.md` trước khi quay/nộp.

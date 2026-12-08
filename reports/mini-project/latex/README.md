@@ -1,5 +1,7 @@
 # Final report LaTeX
 
+Nhóm lưu source LaTeX cùng các hình và bảng đã sinh để có thể biên dịch lại báo cáo mà không phải đo lại benchmark. Khi cập nhật số liệu, nhóm chạy lại bước tổng hợp và đối chiếu phần diễn giải trước khi biên dịch.
+
 `main.tex` là source chính, tiếng Việt UTF-8; dùng XeLaTeX hoặc Tectonic (XeTeX).
 Font TeX Gyre Termes và PGFPlots có trong TeX Live/Tectonic; không cần font máy
 cá nhân hoặc matplotlib. Không dùng pdfLaTeX vì source có `fontspec`.

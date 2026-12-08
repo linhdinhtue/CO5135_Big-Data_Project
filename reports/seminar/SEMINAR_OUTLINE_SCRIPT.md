@@ -1,6 +1,6 @@
 # Seminar — Outline slide, lời dẫn và chuẩn bị hỏi đáp
 
-Ngày soạn: 04/12/2026. **Trạng thái: bản nháp v1, chờ nhóm review.**
+Ngày soạn: 04/12/2026. **Trạng thái: bản nháp v1, nhóm chưa chốt nội dung.**
 Slide tương ứng: [`slides/seminar_slides.tex`](slides/seminar_slides.tex) → `slides/seminar_slides.pdf`.
 Tài liệu viết: [`latex/main.tex`](latex/main.tex) → `latex/seminar_document.pdf`.
 Nguồn: [`../../docs/seminar/reading-matrix.md`](../../docs/seminar/reading-matrix.md) (ID `[R..]`).
@@ -45,10 +45,10 @@ Chỉ dùng các cụm "trong thiết lập của nhóm…" ở slide 11 (số l
 | 14 | Kết luận | Ba ý mang về + tài liệu | 0:30 | 13:40–14:10 | Linh |
 
 Phân vai đảo so với mini-project (ở mini-project Linh nói phần đầu) để mỗi người
-được mở và kết một video. Đổi tùy nhóm.
+được mở và kết một video. Nhóm sẽ chốt phân vai sau khi tập thử.
 
 **Thứ tự cắt khi lố giờ:** bỏ slide 13 → gộp 10 vào 9 → rút slide 5 còn 30 giây.
-**Không cắt** slide 7 và 9 (góc nhìn Big Data).
+Nhóm giữ slide 7 và 9 để trình bày góc nhìn Big Data.
 
 ## 2. Nội dung từng slide và lời dẫn
 
@@ -56,9 +56,9 @@ Phân vai đảo so với mini-project (ở mini-project Linh nói phần đầu
 
 **Trên slide:** tên đề tài; câu hỏi dẫn dắt; tên + MSSV; CO5135, HCMUT, 12/2026.
 
-> Chào thầy và các bạn, chúng tôi là Thu Thủy và Tuệ Linh. Seminar này thuộc
+> Chào thầy và các bạn, nhóm là Thu Thủy và Tuệ Linh. Seminar này thuộc
 > chủ đề tìm các đối tượng tương tự trong dữ liệu nhiều chiều và quy mô lớn.
-> Thay vì đi sâu vào một thí nghiệm, chúng tôi trả lời một câu hỏi tổng quan:
+> Thay vì đi sâu vào một thực nghiệm, nhóm trả lời một câu hỏi tổng quan:
 > hiện nay có những hướng giải nào cho bài toán này, mỗi hướng đánh đổi điều gì,
 > và khi nào nên chọn hướng nào.
 
@@ -98,7 +98,7 @@ embedding); định nghĩa k-NN với L2 / inner product; ANN trả "gần đún
 Đồ thị) + thanh ngang "Nén" (PQ kết hợp được với IVF, đồ thị) + thanh "Triển khai"
 (RAM · SSD · GPU · Phân tán). Nguồn [R18], [R15].
 
-> Chúng tôi chia các phương pháp thành năm họ. Cây chia đệ quy không gian; hashing
+> Nhóm chia các phương pháp thành năm họ. Cây chia đệ quy không gian; hashing
 > đưa điểm gần nhau vào cùng bucket; phân vùng gom dữ liệu thành cụm rồi chỉ tìm
 > vài cụm; lượng tử hóa nén vector thành mã ngắn; đồ thị nối mỗi điểm với láng
 > giềng rồi đi theo cạnh. Các họ này không loại trừ nhau: ví dụ IVF thường đi cùng
@@ -113,7 +113,7 @@ h(v)=⌊(a·v+b)/w⌋ [R4]; L bảng × K hash; multi-probe giảm số bảng [
 có BucketedRandomProjectionLSH, MinHashLSH [R23]. Hạn chế: dữ liệu dense thực tế
 cần nhiều bảng/candidate lớn.
 
-> LSH đã có trong bài giảng nên chúng tôi chỉ nhắc ý chính: dùng hàm băm sao cho
+> LSH đã có trong bài giảng nên nhóm chỉ nhắc ý chính: dùng hàm băm sao cho
 > điểm gần nhau dễ rơi vào cùng bucket hơn điểm xa nhau. Với khoảng cách Euclid,
 > Datar và cộng sự dùng phép chiếu ngẫu nhiên Gaussian rồi chia đoạn độ rộng w.
 > Ưu điểm lớn của LSH là có bảo đảm lý thuyết, không cần huấn luyện và dễ phân
@@ -221,7 +221,7 @@ chỉ 1,1–1,6 lần. Ba quy tắc đọc.
 > lâu nhất, khoảng 360 giây so với 24 giây của IVF. Nếu so với vét cạn bằng NumPy
 > float64, HNSW nhanh hơn hơn trăm lần; nhưng khi nhóm thêm vét cạn float32 của
 > Faiss, con số còn khoảng 20 lần, và IVF-Flat chỉ còn nhanh hơn chưa tới hai lần.
-> Nghĩa là cùng một thí nghiệm, đổi baseline thì speedup đổi cả một bậc. Kết quả
+> Nghĩa là cùng một thực nghiệm, đổi baseline thì speedup đổi cả một bậc. Kết quả
 > IVF-Flat cũng cho thấy vì sao trong thực tế IVF thường đi cùng nén PQ như đã nói
 > ở trên. Chi tiết nằm ở video mini-project.
 
@@ -234,9 +234,9 @@ chỉ 1,1–1,6 lần. Ba quy tắc đọc.
 - Không vừa RAM, 1 máy → IVF-PQ (nén) hoặc DiskANN (SSD).
 - Nhiều máy, cần CRUD/filter → vector DB có sharding.
 - Cần join tương tự theo batch trên cluster sẵn có → LSH trên Spark.
-Chân slide: "Gợi ý tổng hợp từ [R18], [R24], [R20]; luôn kiểm chứng trên dữ liệu của bạn."
+Chân slide: "Gợi ý tổng hợp từ [R18], [R24], [R20]; cần kiểm tra lại trên dữ liệu và workload cụ thể."
 
-> Gộp lại, chúng tôi đề xuất chọn theo bốn câu hỏi. Dữ liệu có nhỏ không? Nếu nhỏ,
+> Gộp lại, nhóm đề xuất chọn theo bốn câu hỏi. Dữ liệu có nhỏ không? Nếu nhỏ,
 > quét toàn bộ bằng BLAS hoặc GPU thường đã đủ và chính xác tuyệt đối. Có vừa RAM
 > không? Nếu vừa và cần tốc độ cao ở recall cao, đồ thị như HNSW là lựa chọn mặc
 > định; nếu cần build nhanh hoặc dữ liệu thay đổi thường xuyên, IVF đơn giản hơn.

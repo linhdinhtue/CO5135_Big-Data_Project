@@ -1,8 +1,10 @@
 # Kiểm tra LSH, HNSW và IVF trên subset 10K
 
+Nhóm tổng hợp lần chạy kiểm tra chức năng trên subset 10K trong báo cáo này. Các nhận xét phản ánh giai đoạn smoke test, trước phần tuning và benchmark M3.
+
 Ngày cập nhật: **12/11/2026**. Thư mục kết quả: `outputs/ann_smoke/reference/`.
 
-**Kết luận:** bốn adapter đáp ứng giao diện chung và đạt kiểm tra output trên 10K.
+**Kết quả nhóm ghi nhận:** bốn adapter đáp ứng giao diện chung và đạt kiểm tra output trên 10K.
 LSH preset ban đầu có recall thấp; M3 tuning/benchmark còn cần thực hiện.
 
 ## Thiết kế lần chạy
@@ -24,7 +26,7 @@ LSH preset ban đầu có recall thấp; M3 tuning/benchmark còn cần thực h
 | HNSW-Flat | 99,690% | 99,750% | 0 | Đạt |
 | IVF-Flat | 95,900% | 95,986% | 0 | Đạt |
 
-Tổng cộng kiểm tra 40.000 hàng kết quả, 400.000 query–neighbor pairs: shape, ID range,
+Nhóm đã kiểm tra tổng cộng 40.000 hàng kết quả, 400.000 query–neighbor pairs: shape, ID range,
 mapping, uniqueness, sorted distance, tie-breaking và khoảng cách tính lại trực tiếp
 đều đạt. Validation chứng minh output hợp lệ; chỉ số recall thể hiện mức gần đúng.
 
@@ -51,9 +53,9 @@ số candidate trung bình 404,21, trung vị 396, min 75, max 841 trên 10K bas
 Không query nào thiếu 10 candidate, nhưng nhiều true neighbors không vào các bucket
 được dò, nên recall chỉ khoảng 32,90%. Không có fallback exact.
 
-Giá trị này chưa đạt mục tiêu 0,90/0,95. Bước sau cần thử grid w/K/L trên tuning split
-và đo candidate cost. Không sửa preset sau khi thấy evaluation để rồi báo cùng lần
-chạy như một kết quả được chọn độc lập. HNSW/IVF trong lần này đạt recall cao hơn,
+Giá trị này chưa đạt mục tiêu 0,90/0,95. Ở bước tiếp theo, nhóm dự kiến thử grid
+w/K/L trên tuning split và đo candidate cost. Nhóm giữ nguyên preset của lần
+smoke này để tách kết quả kiểm tra ban đầu khỏi các lần tuning sau. HNSW/IVF trong lần này đạt recall cao hơn,
 nhưng chưa được tuning/so sánh tại cùng ngưỡng recall với LSH.
 
 ## Tests và bằng chứng

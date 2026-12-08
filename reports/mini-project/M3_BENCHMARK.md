@@ -1,5 +1,7 @@
 # M3: Tuning và benchmark SIFT1M
 
+Nhóm tổng hợp kết quả tuning và benchmark trên SIFT1M từ các file đã hậu kiểm. Các nhận xét dưới đây giới hạn trong dữ liệu, cấu hình và môi trường của lần thực nghiệm này.
+
 Ngày cập nhật: 02/12/2026.
 
 Run: `reference`. Audit raw results/checksum/recall: **đạt**.
@@ -47,7 +49,7 @@ Runtime: Python 3.10.11; NumPy 2.2.6; Faiss 1.13.2; psutil 7.0.0.
 
 ## So sánh tại ngưỡng recall tối thiểu
 
-Chỉ ghi speedup khi cấu hình đã chọn đạt ngưỡng trên cả tuning và evaluation. Các recall thực tế có thể khác nhau dù cùng vượt một ngưỡng.
+Nhóm chỉ ghi speedup khi cấu hình đã chọn đạt ngưỡng trên cả tuning và evaluation. Các recall thực tế có thể khác nhau dù cùng vượt một ngưỡng.
 
 | N | Method | Ngưỡng | Recall eval | Đạt? | Speedup/Exact |
 | --- | --- | ---: | ---: | --- | ---: |
@@ -78,7 +80,7 @@ Chỉ ghi speedup khi cấu hình đã chọn đạt ngưỡng trên cả tuning
 
 ## LSH và giới hạn diễn giải
 
-LSH được cải thiện bằng tuning hash width/K/L và rerank chia chunk. Không thêm exact fallback. Recall cao có thể phải xét nhiều candidate; xem tỷ lệ dưới đây và không coi đạt recall là đạt mục tiêu tốc độ.
+LSH được cải thiện bằng tuning hash width/K/L và rerank chia chunk. Nhóm giữ cơ chế tìm candidate của LSH, không thêm exact fallback. Recall cao có thể phải xét nhiều candidate; nhóm đối chiếu tỷ lệ dưới đây với QPS để đánh giá cả chất lượng lẫn tốc độ.
 
 | N | Cấu hình | Mean candidates | Tỷ lệ base |
 | --- | --- | ---: | ---: |

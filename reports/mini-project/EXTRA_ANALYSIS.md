@@ -1,6 +1,8 @@
 # Phân tích bổ sung từ run reference (không đo mới)
 
-Sinh bởi `python -m experiments.m4_extra_analysis` từ `outputs/benchmark_m3/reference/` (đã audit) và `outputs/benchmark_m3/lsh_pilot.json`. Checksum input/output trong `reports/mini-project/latex/generated/extra_provenance.json`.
+Nhóm phân tích thêm dữ liệu reference và trình bày riêng kết quả đo bổ sung D1–D3. Hai phần dùng các run khác nhau; các tỷ lệ tốc độ được đối chiếu trong cùng run.
+
+Nhóm dùng `python -m experiments.m4_extra_analysis` để tổng hợp số liệu từ `outputs/benchmark_m3/reference/` (đã audit) và `outputs/benchmark_m3/lsh_pilot.json`. Checksum input/output trong `reports/mini-project/latex/generated/extra_provenance.json`.
 
 ## B2. Scaling theo N: hồi quy log–log `metric ∝ N^b` (cấu hình 0,95; R² trong ngoặc)
 
@@ -75,7 +77,7 @@ Nghịch lý trên grid tuning (tham số tìm rộng hơn nhưng QPS cao hơn >
 - N=1,000,000 hnsw (ef_search: recall/QPS): 16: 0.805/4429, 32: 0.898/3337, 64: 0.961/2491, 128: 0.988/1039, 256: 0.997/709
 - N=1,000,000 ivf (nprobe: recall/QPS): 4: 0.705/2559, 16: 0.932/820, 64: 0.996/153, 128: 1.000/100
 
-## D1–D3. Thí nghiệm bổ sung (run riêng, máy khác reference)
+## D1–D3. Thực nghiệm bổ sung (run riêng, máy khác reference)
 
 Run `outputs/supplementary/supp-01`; CPU Intel64 Family 6 Model 141 Stepping 1, GenuineIntel; Python 3.11.9; RAM 31.5 GiB. Recall khớp reference ở mọi cấu hình: **có**. Cấu hình 0,95; QPS và speedup dùng chế độ clean, chỉ so sánh trong cùng run.
 

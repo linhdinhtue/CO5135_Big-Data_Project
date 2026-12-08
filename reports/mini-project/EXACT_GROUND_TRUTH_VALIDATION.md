@@ -1,5 +1,7 @@
 # Xác minh Exact Search và ground truth SIFT1M
 
+Nhóm ghi lại cách xác minh Exact Search và ground truth trước khi dùng chúng làm mốc đối chiếu ANN. Đây là bước kiểm tra nội bộ của nhóm trên dữ liệu và kết quả đã lưu.
+
 Ngày báo cáo: 01/12/2026. Kết quả: **đạt cả bốn subset**.
 
 ## Cấu hình và phạm vi
@@ -22,7 +24,7 @@ Ngày báo cáo: 01/12/2026. Kết quả: **đạt cả bốn subset**.
 
 Thời gian trên lấy từ manifest của từng lần tạo artifact. Đây **không phải benchmark
 hiệu năng cuối kỳ**: chưa warm-up/lặp đo, có tác vụ khác trên máy và chưa đo peak RAM.
-Không suy ra so sánh tốc độ giữa thuật toán hoặc scalability từ riêng bảng này.
+Nhóm dùng bảng này để ghi nhận chi phí tạo ground truth, chưa dùng nó để so sánh tốc độ các thuật toán.
 
 ## Cách xác minh và kết quả
 
@@ -54,8 +56,8 @@ Không suy ra so sánh tốc độ giữa thuật toán hoặc scalability từ 
   lớn nhất là **0,000015258570272180805**, phù hợp sai số biểu diễn float32.
 
 Vì vậy, strict ID recall không bằng 1 không phải do approximate search hay bỏ sót
-neighbor gần hơn. Artifact của nhóm có tie policy xác định; khi đánh giá ANN cần
-nêu rõ recall theo canonical IDs có thể phạt một lựa chọn đồng hạng khác.
+neighbor gần hơn. Nhóm dùng tie policy xác định khi tạo artifact; vì vậy recall theo canonical IDs
+có thể tính một lựa chọn đồng hạng khác là miss.
 
 ## Bằng chứng và tái lập
 
@@ -75,7 +77,7 @@ Cache hiện có sẽ được kiểm tra và sử dụng lại; bước verify 
 source code liên quan làm thay fingerprint, tạo kết quả riêng. Không đưa cache lớn
 vào Git; giữ code/config cùng report/summary nhỏ để truy nguyên.
 
-## Tiến độ
+## Tiến độ tại thời điểm báo cáo
 
 Hoàn tất M1 và nhánh Exact trong M2. Chưa triển khai LSH/HNSW/IVF, chưa chạy
 benchmark so sánh M3; report này là báo cáo xác minh kỹ thuật, chưa phải final report.

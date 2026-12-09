@@ -32,7 +32,7 @@ def main():
     archive_path = ROOT / "reports/mini-project/final_report_latex.zip"
     with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
         for path in sorted(source.rglob("*")):
-            if path.is_file() and path.suffix in {".tex", ".json", ".md"}:
+            if path.is_file() and path.suffix in {".tex", ".sty", ".json", ".md", ".png", ".jpg", ".jpeg"}:
                 archive.write(path, path.relative_to(source).as_posix())
     with ZipFile(archive_path) as archive:
         if archive.testzip() is not None:

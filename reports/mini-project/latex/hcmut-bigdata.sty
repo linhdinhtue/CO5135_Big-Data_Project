@@ -1,0 +1,37 @@
+% Report layout adapted from the group's hcmut-ml template.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{hcmut-bigdata}[2026/12/10 CO5135 mini-project report]
+\RequirePackage{fontspec}
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\setsansfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+% Preserve the text width used by the verified PGFPlots and tables.
+\RequirePackage[a4paper,left=2.15cm,right=2.15cm,top=2.6cm,bottom=2.4cm,headheight=0.85cm,headsep=0.5cm,footskip=1.1cm]{geometry}
+\RequirePackage{amsmath,amssymb,booktabs,array,graphicx}
+\RequirePackage{xcolor,fancyhdr,lastpage,titlesec,xurl}
+\RequirePackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{bkdark}{HTML}{032B91}
+\definecolor{bklight}{HTML}{1488DB}
+\definecolor{muted}{HTML}{6A736B}
+\RequirePackage[colorlinks=true,linkcolor=bkdark,urlcolor=bklight,citecolor=bkdark]{hyperref}
+\hypersetup{pdftitle={Scalable Similarity Search: Exact vs ANN},pdfauthor={Dinh Truong Tue Linh; Dinh Thi Thu Thuy}}
+\graphicspath{{images/}}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\refname}{Tài liệu tham khảo}
+\renewcommand{\contentsname}{Mục lục}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{2em}
+\titleformat{\section}{\large\bfseries\color{bkdark}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries\color{bkdark}}{\thesubsection}{0.6em}{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\raisebox{-0.2\height}{\includegraphics[height=0.6cm]{hcmut-logo.png}}\hspace{0.5em}\parbox[b]{10cm}{\footnotesize\textbf{Trường Đại học Bách khoa -- ĐHQG-HCM}\\Big Data | CO5135}}
+\fancyhead[R]{\footnotesize HK 261\\2026--2027}
+\fancyfoot[L]{\footnotesize\color{muted}Mini-project | Scalable Similarity Search}
+\fancyfoot[R]{\footnotesize\thepage/\pageref*{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\chart}[2]{\begin{center}\input{generated/#1.tex}\end{center}\noindent{\small\textbf{#2}}\par}

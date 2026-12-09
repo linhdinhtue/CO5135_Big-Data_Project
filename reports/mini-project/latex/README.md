@@ -6,6 +6,23 @@ Nhóm lưu source LaTeX cùng các hình và bảng đã sinh để có thể bi
 Font TeX Gyre Termes và PGFPlots có trong TeX Live/Tectonic; không cần font máy
 cá nhân hoặc matplotlib. Không dùng pdfLaTeX vì source có `fontspec`.
 
+## Cấu trúc nguồn và trình bày
+
+Nhóm tham khảo cách tổ chức template `hcmut-ml` của bài Machine Learning and
+Applications, rồi điều chỉnh cho CO5135. Bìa dùng logo trường, tên môn và hai
+thành viên của mini-project; tóm tắt nằm sau bìa. Đầu/chân trang và màu tiêu đề
+được định nghĩa riêng để phần nội dung dễ chỉnh sửa.
+
+- `main.tex`: bìa, tóm tắt, nội dung phân tích và tài liệu tham khảo.
+- `hcmut-bigdata.sty`: font, lề, màu, đầu/chân trang và các lệnh trình bày.
+- `images/hcmut-logo.png`: logo được lưu kèm, không phụ thuộc thư mục project khác.
+- `generated/`: bảng, biểu đồ PGFPlots và thông tin truy nguyên số liệu.
+
+Nhóm giữ chiều rộng vùng văn bản của bản cũ để phù hợp với các hình và bảng đã
+sinh. Khi biên dịch local, cần giữ đầy đủ `.sty`, `images/` và `generated/` bên
+cạnh `main.tex`. Lần chỉnh nguồn ngày 10/12/2026 chưa biên dịch hoặc kiểm tra
+phân trang PDF; PDF và ZIP có sẵn chưa phản ánh lần chỉnh này.
+
 ## Chỉ biên dịch, không cần dataset/Python
 
 Upload toàn bộ thư mục `latex/` lên Overleaf, chọn compiler **XeLaTeX** và
@@ -38,6 +55,6 @@ Lệnh build lưu PDF ở `reports/mini-project/final_report.pdf`; log/intermedi
 phần diễn giải bằng chữ, không chỉ tái tạo hình/bảng. Mốc tham chiếu của bản này
 là `outputs/benchmark_m3/reference`, không phải run tùy ý hay số liệu minh họa.
 
-Đóng gói riêng thư mục này thành ZIP để gửi source LaTeX, bao gồm generated và
-README. Raw benchmark chuyển bằng `outputs/reference-results.zip` nếu người
+Đóng gói riêng thư mục này thành ZIP để gửi source LaTeX, bao gồm `.sty`, `images/`,
+`generated/` và README. Raw benchmark chuyển bằng `outputs/reference-results.zip` nếu người
 nhận muốn audit từ predictions. Không cần gửi dữ liệu lớn để chỉ biên dịch PDF.

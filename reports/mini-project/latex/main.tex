@@ -1,49 +1,83 @@
+% % !TeX program = xelatex
+% \documentclass[11pt,a4paper]{article}
+% \usepackage{hcmut-bigdata}
+% \begin{document}
+
+
+% !TeX program = xelatex
 \documentclass[11pt,a4paper]{article}
-\usepackage[margin=2.15cm]{geometry}
 \usepackage{fontspec}
-\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
-\usepackage{amsmath,amssymb,booktabs,array,graphicx}
-\usepackage{pgfplots}
-\usepgfplotslibrary{groupplots}
-\pgfplotsset{compat=1.18}
-\usepackage[colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black]{hyperref}
-\hypersetup{pdftitle={Scalable Similarity Search: Exact vs ANN},pdfauthor={Dinh Truong Tue Linh; Dinh Thi Thu Thuy}}
-\renewcommand{\figurename}{Hình}
-\renewcommand{\tablename}{Bảng}
-\renewcommand{\refname}{Tài liệu tham khảo}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{5pt}
-\setlength{\emergencystretch}{2em}
-\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
-\newcommand{\chart}[2]{\begin{center}\input{generated/#1.tex}\end{center}\noindent{\small\textbf{#2}}\par}
+
+% % Chọn một họ font cho toàn bộ phần văn bản.
+% \IfFontExistsTF{Source Sans 3}
+%   {\newcommand{\ReportFont}{Source Sans 3}}
+%   {\IfFontExistsTF{Noto Sans}
+%      {\newcommand{\ReportFont}{Noto Sans}}
+%      {\newcommand{\ReportFont}{Latin Modern Sans}}}
+
+% Ưu tiên TeX Gyre Termes, sau đó thử các font có chân dự phòng.
+\IfFontExistsTF{TeX Gyre Termes}
+  {\newcommand{\ReportFont}{TeX Gyre Termes}}
+  {\IfFontExistsTF{Times New Roman}
+     {\newcommand{\ReportFont}{Times New Roman}}
+     {\newcommand{\ReportFont}{Latin Modern Roman}}}
+
+% Dùng font đã chọn ngay khi hcmut-ml gọi \setsansfont.
+\NewCommandCopy{\OriginalSetSansFont}{\setsansfont}
+\RenewDocumentCommand{\setsansfont}{O{} m O{}}{%
+  \OriginalSetSansFont{\ReportFont}%
+}
+
+\usepackage{hcmut-bigdata}
+
+% Khôi phục lệnh và đồng bộ hai họ font mặc định sau khi nạp template.
+\RenewCommandCopy{\setsansfont}{\OriginalSetSansFont}
+\setmainfont{\ReportFont}
+\setsansfont{\ReportFont}
+
 \begin{document}
-\begin{titlepage}
+
 \hypersetup{pageanchor=false}
+\begin{titlepage}
 \centering
-{\large ĐẠI HỌC BÁCH KHOA TP. HỒ CHÍ MINH\par}
-\vspace{0.5cm}
-{\large CO5135 -- BIG DATA\par}
-\vspace{1.5cm}
-{\Huge\bfseries Scalable Similarity Search\par}
-\vspace{0.35cm}
-{\LARGE Exact vs. Approximate Nearest Neighbor\par}
-\vspace{0.5cm}
-{\Large Tái lập thực nghiệm trên SIFT1M\par}
+{\color{bkdark}\large ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH\\[0.3em]
+\textbf{TRƯỜNG ĐẠI HỌC BÁCH KHOA}\\[0.3em]
+\textbf{KHOA KHOA HỌC VÀ KỸ THUẬT MÁY TÍNH}\par}
 \vspace{0.8cm}
-{\large BÁO CÁO CUỐI KỲ MINI-PROJECT\par}
-\vspace{0.9cm}
-\begin{tabular}{ll}
+\includegraphics[height=3cm]{hcmut-logo.png}\par
+\vspace{0.7cm}
+{\large\bfseries BIG DATA\\CO5135 -- HỌC KỲ 261\par}
+\vspace{0.6cm}
+{\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
+\vspace{0.4cm}
+{\small\bfseries\color{bklight}BÁO CÁO CUỐI KỲ MINI-PROJECT\par}
+\vspace{0.4cm}
+{\fontsize{25}{30}\selectfont\bfseries\color{bkdark}Scalable Similarity Search\par}
+\vspace{0.3cm}
+{\Large Exact vs. Approximate Nearest Neighbor\par}
+\vspace{0.3cm}
+{\large\itshape Tái lập thực nghiệm trên SIFT1M\par}
+\vspace{0.5cm}
+{\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
+\vspace{0.7cm}
+\begin{tabular}{ll}\toprule
+\textbf{Thành viên} & \textbf{Mã số học viên}\\\midrule
 Đinh Trương Tuệ Linh & 2570441\\
-Đinh Thị Thu Thủy & 2570508
+Đinh Thị Thu Thủy & 2570508\\\bottomrule
 \end{tabular}\par
-\vspace{1cm}
-\begin{minipage}{0.92\textwidth}
-\textbf{Tóm tắt.} Trong bài tái lập này, chúng tôi cài đặt hoặc sử dụng lại
+\vfill
+{\small\color{muted}Thành phố Hồ Chí Minh, tháng 12 năm 2026\par}
+\end{titlepage}
+\setcounter{page}{1}
+\hypersetup{pageanchor=true}
+\section*{Tóm tắt}
+Nhóm thực hiện bài thực nghiệm bằng cách cài đặt lại hoặc sử dụng thư viện triển khai
 Exact Search, LSH, HNSW và IVF từ các phương pháp đã công bố, rồi thực hiện
-so sánh trên SIFT1M trong điều kiện của nhóm. Chúng tôi không đề xuất thuật toán
-mới và chưa tái lập nguyên vẹn thiết lập của một bài báo cụ thể. Thực nghiệm
+so sánh trên SIFT1M trong điều kiện của nhóm. Mục tiêu là chạy lại, đối chiếu
+kết quả và tìm hiểu các đánh đổi của từng phương pháp. Thiết lập được điều chỉnh
+cho phạm vi môn học, chưa tái lập nguyên vẹn một bài báo cụ thể. Thực nghiệm
 gồm bốn tập con từ 10.000 đến 1.000.000 vector 128 chiều, với ground truth top-10
-tính riêng. Chúng tôi chọn tham số trên tuning split, khóa trước đánh giá và
+tính riêng. Nhóm chọn tham số trên tuning split, khóa trước đánh giá và
 đo ba lần trên cùng mẫu 256 query evaluation; bộ nhớ được đo trong worker riêng.
 
 Tại 1M, cấu hình chọn cho recall tối thiểu 0,95 của HNSW đạt Recall@10 = 0,96328,
@@ -55,40 +89,38 @@ xem xét đồng thời chất lượng, chế độ truy vấn, build time và 
 đúng recall ở mọi cấu hình và thêm baseline Faiss Flat: so với vét cạn float32,
 HNSW 1M vẫn nhanh hơn khoảng 20 lần.
 
-\textbf{Phạm vi bằng chứng.} Đây là kết quả của một máy CPU, một dataset và
-một mẫu query cố định; không phải benchmark toàn bộ 9.000 query evaluation,
-không phải đánh giá GPU hay hệ thống phân tán.
-\end{minipage}
-\vfill
-Ngày hoàn thiện thực nghiệm và báo cáo: 02/12/2026\par
-Run tham chiếu: \code{outputs/benchmark_m3/reference}\par
-\end{titlepage}
-\hypersetup{pageanchor=true}
+\textbf{Phạm vi thực nghiệm.} Nhóm đo trên một máy CPU, một dataset và
+một mẫu query cố định trong mỗi run. Nhóm chưa benchmark toàn bộ 9.000 query evaluation
+hay đánh giá GPU và hệ thống phân tán.
 
+\medskip
+{\small Mốc hoàn thiện thực nghiệm và báo cáo reference: 02/12/2026.\par
+Run tham chiếu: \code{outputs/benchmark_m3/reference}.\par}
+\clearpage
 \section{Bài toán, dữ liệu và phương pháp}
 \subsection{Mục tiêu và phạm vi tái lập}
 Với tập base $X=\{x_i\}_{i=1}^{N}\subset\mathbb{R}^{128}$ và query $q$,
-tìm 10 vector có khoảng cách Euclidean nhỏ nhất. Thực thi dùng khoảng cách
+tìm 10 vector có khoảng cách Euclidean nhỏ nhất. Nhóm dùng khoảng cách
 bình phương $d^2(q,x)=\sum_{j=1}^{128}(q_j-x_j)^2$, giữ nguyên thứ tự L2.
-Chúng tôi tái hiện việc áp dụng các phương pháp đã công bố để tìm hiểu đánh đổi
+Nhóm triển khai và chạy lại các phương pháp đã công bố để tìm hiểu đánh đổi
 giữa recall, tốc độ, thời gian xây chỉ mục và bộ nhớ khi tăng $N$. Cơ sở của bài
 là LSH p-stable của Datar và cộng sự\cite{datar}, HNSW của Malkov và
 Yashunin\cite{hnsw}, cùng các implementation Faiss\cite{faiss}. Bộ dữ liệu được
 lấy từ ANN-Benchmarks\cite{annbench}; nhóm tự xây dựng quy trình đo trong phạm vi
 môn học, không chạy lại toàn bộ framework ANN-Benchmarks. Do thiết lập phần cứng,
-tham số và số query khác các công bố gốc, chúng tôi chỉ báo cáo kết quả tái lập
+tham số và số query khác các công bố gốc, nhóm chỉ báo cáo kết quả tái lập
 trong thiết lập này, chưa kết luận đã khớp các số đo của tác giả gốc.
 
 \subsection{Dữ liệu và ground truth}
 SIFT1M được lấy từ bản HDF5 của ANN-Benchmarks\cite{annbench}: 1M base vector,
-10.000 query, 128 chiều, metric L2 và top-100 tham chiếu full-set. Pipeline
+10.000 query, 128 chiều, metric L2 và top-100 tham chiếu full-set. Trong pipeline, nhóm
 kiểm tra shape, dtype, tính hữu hạn, ID và checksum; dữ liệu xử lý lưu float32.
 Các tập 10K, 100K, 500K và 1M dùng ID lồng nhau để giữ quan hệ giữa các quy mô.
 Query được tách thành 1.000 tuning và 9.000 evaluation, không giao nhau.
 
 Nhóm tính lại exact top-10 cho toàn bộ 10.000 query trên \emph{từng} tập base,
 không lấy top-k full-set rồi lọc cho subset. Tie được xử lý theo khoảng cách rồi
-original ID tăng dần. Kiểm chứng trước M3 gồm oracle direct subtraction/full sort
+original ID tăng dần. Trước M3, nhóm kiểm tra bằng oracle direct subtraction/full sort
 trên 12 query mỗi subset và tính lại khoảng cách các neighbor trả về. So với
 ground truth công bố ở 1M, strict-ID recall bằng 0,99935; 65 query khác ID đều là
 tie tại ranh giới, không khác ranked distances. Cache canonical của nhóm là
@@ -99,17 +131,17 @@ chuẩn đánh giá xuyên suốt báo cáo.
 và chunk để giới hạn workspace. Đây là baseline được vector hóa, không phải
 vòng lặp Python tính từng cặp vector. Thời gian xây state của Exact vẫn được đo.
 
-\textbf{LSH.} Chúng tôi cài đặt lại Gaussian p-stable L2\cite{datar} với
+\textbf{LSH.} Nhóm cài đặt lại Gaussian p-stable L2\cite{datar} với
 $h_{a,b}(x)=\lfloor(a^Tx+b)/w\rfloor$, $a\sim\mathcal{N}(0,I)$,
 $b\sim U[0,w)$. Mỗi bảng ghép $K$ hash; lấy hợp candidate từ một bucket ở mỗi
 trong $L$ bảng, loại trùng rồi rerank. Không multi-probe, không giới hạn candidate,
 không exact fallback. Rerank float64 chia chunk 8.192 vector để hạn chế workspace.
 
-\textbf{HNSW.} Chúng tôi sử dụng Faiss \code{IndexHNSWFlat}, đồ thị phân cấp theo hướng tiếp
+\textbf{HNSW.} Nhóm sử dụng Faiss \code{IndexHNSWFlat}, đồ thị phân cấp theo hướng tiếp
 cận HNSW\cite{hnsw}. Cố định $M=16$, $efConstruction=100$; tuning $efSearch$.
 Trả 10 candidate và rerank float64. Không nén vector bằng product quantization.
 
-\textbf{IVF.} Chúng tôi sử dụng Faiss \code{IndexIVFFlat} theo L2\cite{faiss}. Huấn luyện
+\textbf{IVF.} Nhóm sử dụng Faiss \code{IndexIVFFlat} theo L2\cite{faiss}. Huấn luyện
 centroid chỉ từ base, chia vector vào inverted lists, tìm trong $nprobe$ lists
 được chọn. Dùng $nlist=\max(100,\lfloor\sqrt{N}\rfloor)$; rerank 32 candidate.
 IVF ở đây lưu vector đầy đủ, không phải IVF-PQ.
@@ -133,10 +165,10 @@ Build và memory & Một build/worker; RSS sample 20 ms; serialize bundle thực
 LSH pilot thử 13 tổ hợp $(L,K,w)$; đưa các ứng viên chọn được sang tuning từng N.
 HNSW dùng $efSearch\in\{16,32,64,128,256\}$; IVF dùng
 $nprobe\in\{4,16,64,128\}$, cắt theo $nlist$. IVF train tối đa 100K base vector
-với 20 vòng lặp. Trong grid, chọn cấu hình có thời gian query nhỏ nhất quan sát
+với 20 vòng lặp. Trong grid, nhóm chọn cấu hình có thời gian query nhỏ nhất quan sát
 được và đạt ngưỡng 0,90 hoặc 0,95. Tuning timing chỉ một lượt/candidate, nên lựa
-chọn tốc độ còn nhiễu. Mọi lựa chọn của cả bốn N được ghi vào selection trước
-khi bắt đầu evaluation; không chọn lại khi evaluation không đạt ngưỡng.
+chọn tốc độ còn nhiễu. Nhóm ghi lựa chọn của cả bốn N vào selection trước
+khi bắt đầu evaluation và giữ nguyên cả khi kết quả evaluation không đạt ngưỡng.
 
 \subsection{Định nghĩa chỉ số và phạm vi timer}
 Với $A_q$ là các ID trả về hợp lệ và $G_q$ là exact top-10:
@@ -151,9 +183,9 @@ ghi file và tạo ground truth. Batch amortized ms/query không phải latency 
 một lời gọi query riêng. Std là population std của ba lần đo, không phải khoảng tin cậy.
 
 \subsection{Tính đúng và nguồn dữ liệu}
-Mỗi repeat kiểm tra shape, range, mapping ID, uniqueness, padding và tính lại
-distance; kết quả phải có cùng digest giữa các repeat cùng cấu hình. Exact đạt
-recall 1 ở mọi N. Chúng tôi kiểm tra lại kết quả bằng một bước hậu kiểm tách khỏi
+Ở mỗi repeat, nhóm kiểm tra shape, range, mapping ID, uniqueness, padding và tính lại
+distance, đồng thời đối chiếu digest giữa các repeat cùng cấu hình. Exact đạt
+recall 1 ở mọi N. Nhóm kiểm tra lại kết quả bằng một bước hậu kiểm tách khỏi
 quá trình đo: nạp raw NPZ, kiểm tra checksum và tính lại recall cho 22 cấu hình
 evaluation. Biểu đồ/bảng được sinh sau bước này từ metrics CSV và
 target comparisons, lưu checksum input/output trong \code{generated/provenance.json}.
@@ -176,8 +208,8 @@ chọn trước cho 0,95 đạt 0,96758; không lấy kết quả này để tha
 
 \textbf{LSH đã cải thiện recall, chưa cải thiện tốc độ.} Trên cùng 1.000 query
 pilot 10K, preset $(24,4,250)$ đạt 0,3267; $(32,4,500)$ đạt 0,9626.
-Evaluation 10K của cấu hình mới đạt 0,96562. Không so trực tiếp mức tăng pilot
-với smoke evaluation như một phép đo trên cùng query. Tại 1M, LSH đạt 0,96016
+Evaluation 10K của cấu hình mới đạt 0,96562. Nhóm phân tích mức tăng pilot riêng
+với smoke evaluation vì hai lần đo dùng các query khác nhau. Tại 1M, LSH đạt 0,96016
 nhưng chỉ 2,25 QPS, khoảng 0,10 lần throughput Exact.
 
 \clearpage
@@ -186,7 +218,7 @@ nhưng chỉ 2,25 QPS, khoảng 0,10 lần throughput Exact.
 
 \textbf{Batch và single-query trả lời hai câu hỏi khác nhau.} Ở 1M, HNSW có
 batch amortized time khoảng 0,355 ms/query nhưng single-query p50 khoảng 10,96 ms,
-p95 khoảng 12,14 ms. Vì hai chế độ đo khác nhau, chúng tôi phân tích riêng các chỉ số này. Wrapper
+p95 khoảng 12,14 ms. Vì hai chế độ đo khác nhau, nhóm phân tích riêng các chỉ số này. Wrapper
 thiết lập thread limits và rerank theo lời gọi; batch phân bổ overhead trên nhiều
 query. Run bổ sung ở Mục~\ref{sec:overhead} xác nhận bằng đo trực tiếp: mỗi lời
 gọi wrapper tốn thêm khoảng 5--9 ms, nên p50/p95 ở đây phản ánh chủ yếu overhead
@@ -195,15 +227,15 @@ của wrapper chứ không phải chi phí thuật toán.
 \textbf{Biến thiên giữa các quy mô đo.}
 Ví dụ QPS HNSW ở 500K cao hơn ở 100K trong cấu hình 0,95. Các phép đo khác cấu
 hình tìm kiếm, cấu trúc index và điều kiện tải nền; ba repeat không loại bỏ các
-nguồn nhiễu này. Vì vậy, chúng tôi chưa đủ cơ sở để suy ra độ phức tạp tiệm cận
+nguồn nhiễu này. Vì vậy, nhóm chưa đủ cơ sở để suy ra độ phức tạp tiệm cận
 hoặc khẳng định thuật toán nhanh hơn khi N tăng từ bốn điểm đo này. Run bổ sung
 (Mục~\ref{sec:overhead}) cho thấy ở N nhỏ phần lớn thời gian batch của HNSW/IVF
 nằm ngoài Faiss (65--71\% ở 10K), nên QPS ở các mức N này bị overhead Python chi phối.
 
 \textbf{Diễn giải latency.} p50/p95 được đo riêng trên 16 query, lặp ba lần,
 không phải 48 query độc lập. Chỉ số quality chính là recall trên mẫu batch 256
-query; metadata lưu thêm recall/agreement của single-query mode. Không suy rộng
-48 quan sát này thành p99, SLA hoặc latency ở tải đồng thời.
+query; metadata lưu thêm recall/agreement của single-query mode. Nhóm chưa dùng
+48 quan sát này để suy ra p99, SLA hoặc latency ở tải đồng thời.
 
 \clearpage
 \section{Chi phí xây chỉ mục và tài nguyên}
@@ -215,7 +247,7 @@ và bundle 1.121,8 MiB. Với dữ liệu thường xuyên phải xây lại, ch
 được tính cùng số lượng query trong vòng đời index.
 
 \textbf{IVF-Flat không nén vector.} Bundle IVF 1M khoảng 992,3 MiB: gồm native
-index và base/ID phục vụ rerank. Chúng tôi báo cáo kích thước của toàn bộ state
+index và base/ID phục vụ rerank. Nhóm báo cáo kích thước của toàn bộ state
 phục vụ adapter; đại lượng này khác kích thước index native thuần trong tài liệu Faiss.
 
 \textbf{LSH xét nhiều candidate.} Ở 1M, $(L,K,w)=(32,5,500)$ rerank trung bình
@@ -236,12 +268,12 @@ trong \code{target_comparisons.csv}; không trộn đường 0,90 và 0,95.
 \subsection{Diễn giải theo nhu cầu}
 \textbf{Ưu tiên tính đúng và quy mô nhỏ: Exact.} Exact cho top-10 canonical,
 không cần tuning recall, build nhanh và có batch throughput cạnh tranh ở 10K.
-Nó cũng là công cụ bắt buộc để tạo ground truth. Khi N lớn, chi phí vét cạn tăng
+Nhóm cũng dùng Exact để tạo ground truth. Khi N lớn, chi phí vét cạn tăng
 và throughput thấp hơn các cấu hình HNSW/IVF đạt ngưỡng.
 
 \textbf{Ưu tiên throughput ở base lớn, truy vấn nhiều: HNSW.} Trong run này,
 HNSW ở 500K/1M tăng tốc đáng kể tại ngưỡng 0,95; đánh đổi là build time và bundle
-lớn. Quan sát này chỉ áp dụng cho các cấu hình đã đo; chúng tôi chưa đánh giá
+lớn. Quan sát này chỉ áp dụng cho các cấu hình đã đo; nhóm chưa đánh giá
 workload có database thay đổi thường xuyên hoặc bộ nhớ bị giới hạn.
 
 \textbf{Ưu tiên build nhanh hơn với recall cao: IVF.} Ở 1M, IVF cấu hình 0,95
@@ -252,7 +284,7 @@ phụ thuộc phân cụm và phân bố dữ liệu. Chưa đánh giá cập nh
 \textbf{LSH: bài học về candidate và implementation.} Tăng độ rộng bucket giúp
 recall nhưng có thể làm candidate set lớn. Với implementation single-probe hiện
 tại, LSH chưa có lợi thế tốc độ so với baseline; chỉ báo recall tăng là chưa đủ.
-Trong các lần tái lập tiếp theo, chúng tôi có thể khảo sát thêm multi-probe,
+Nếu mở rộng thực nghiệm, nhóm có thể khảo sát thêm multi-probe,
 candidate budget hoặc native hash table để đối chiếu ảnh hưởng của implementation.
 
 \subsection{Ước lượng hoàn vốn build, chỉ cho batch workload}
@@ -303,30 +335,29 @@ N, đây là xu hướng thực nghiệm, không phải chứng minh độ phứ
 \begin{center}\small\input{generated/extra_single_ratio.tex}\end{center}
 Trong run reference, p50 single-query lớn hơn batch ms/query tới 44 lần (Exact 10K)
 và HNSW 10K có p50 lớn hơn HNSW 1M; LSH, vốn có search chậm, gần như không chênh.
-Run bổ sung kiểm chứng trực tiếp: ngoài chế độ đo như M3 (\emph{wrapper}), chúng
-tôi đặt giới hạn luồng một lần ngoài timer và vô hiệu hoá việc thiết lập luồng
+Để kiểm tra trực tiếp trong run bổ sung, ngoài chế độ đo như M3 (\emph{wrapper}), nhóm đặt giới hạn luồng một lần ngoài timer và vô hiệu hoá việc thiết lập luồng
 trong từng lời gọi (\emph{clean}), đồng thời đo riêng lời gọi Faiss (\emph{core}).
 \begin{center}\footnotesize\input{generated/extra_supp_latency.tex}\end{center}
 Mỗi lời gọi wrapper tốn thêm khoảng 5--9 ms. Ở 1M, HNSW có p50 wrapper 5,94 ms
 nhưng p50 clean chỉ 0,33 ms; với Exact 1M, search thật (khoảng 120 ms) lấn át
 overhead nên hai chế độ gần như bằng nhau. Cột cuối là tỷ lệ thời gian batch không
 nằm trong Faiss (rerank Python và chuyển đổi): 65--71\% ở 10K, 37\% với HNSW 1M,
-dưới 5\% với IVF/Flat ở N lớn. Kết luận: p50/p95 ở Mục~4 là latency end-to-end
-của wrapper Python, không dùng để so sánh thuật toán; batch ms/query và số clean
-phản ánh chi phí search tốt hơn.
+dưới 5\% với IVF/Flat ở N lớn. Từ đối chiếu này, nhóm xem p50/p95 ở Mục~4 là latency end-to-end
+của wrapper Python. Nhóm dùng thêm batch ms/query và số clean
+để phân tích chi phí search.
 
 \subsection{Baseline vét cạn thứ hai: Faiss IndexFlatL2}
 \begin{center}\footnotesize\input{generated/extra_supp_speedup.tex}\end{center}
-Exact của nhóm dùng NumPy float64, còn HNSW/IVF dùng Faiss float32. Để tách lợi
-ích thuật toán khỏi lợi ích kiểu dữ liệu/mã native, run bổ sung thêm
+Exact của nhóm dùng NumPy float64, còn HNSW/IVF dùng Faiss float32. Để đối chiếu ảnh hưởng
+của kiểu dữ liệu và mã native, nhóm bổ sung baseline
 \code{IndexFlatL2} (vét cạn float32, một luồng, rerank float64 32 candidate;
 recall 1 ở mọi N). Từ 100K trở lên, Faiss Flat nhanh hơn Exact NumPy khoảng
 3,3--3,8 lần, nên một phần speedup so với Exact đến từ implementation. So với
 Faiss Flat, HNSW tại cấu hình 0,95 vẫn nhanh hơn khoảng 2,3 / 10,5 / 20,1 lần ở
 100K / 500K / 1M, còn IVF chỉ nhanh hơn 1,1--1,6 lần: với $nprobe=64$ để đạt 0,95,
 IVF-Flat quét nhiều list mà vẫn tính khoảng cách đầy đủ. Ở 10K, cả hai ANN không
-nhanh hơn vét cạn. Vì vậy speedup 127 lần của HNSW 1M trong tóm tắt và Hình~3
-cần được đọc là \emph{so với baseline NumPy}; so với vét cạn tối ưu hơn, lợi thế của HNSW vẫn
+nhanh hơn vét cạn. Vì vậy, nhóm báo cáo speedup 127 lần của HNSW 1M trong tóm tắt và Hình~3
+với mốc so sánh là \emph{baseline NumPy}; so với vét cạn tối ưu hơn, lợi thế của HNSW vẫn
 rõ nhưng nhỏ hơn một bậc.
 
 \subsection{Bộ nhớ theo vector và ngoại suy quy mô}
@@ -356,12 +387,12 @@ p-stable single-probe trên dict Python, không phải cho mọi biến thể LS
 \section{Giới hạn, tái lập và kết luận}
 \subsection{Giới hạn ảnh hưởng đến kết luận}
 \textbf{Dataset và độ bao phủ.} Chỉ một dataset SIFT1M, chiều cố định 128,
-metric L2, workload tĩnh. Không đo tác động dimension, drift, cập nhật index,
-GPU, nhiều node hoặc embedding hiện đại. Không tổng quát thành scalability phân tán.
+metric L2, workload tĩnh. Nhóm chưa đo tác động dimension, drift, cập nhật index,
+GPU, nhiều node hoặc embedding hiện đại, nên chỉ kết luận trong phạm vi đã khảo sát.
 
 \textbf{Mẫu và lựa chọn tham số.} Mẫu evaluation là 256/9.000 query, chưa có
 khoảng tin cậy giữa nhiều seed. Evaluation 10K từng được xem ở smoke M2; dù M3
-không dùng nó để tuning, không gọi đó là dữ liệu hoàn toàn chưa từng quan sát.
+không dùng nó để tuning, nhóm đã quan sát kết quả trên phần dữ liệu này trước đó.
 Grid nhỏ và tuning timing một lần/candidate không bảo đảm optimum; tham số chọn
 trên máy khác có thể khác. Không chỉnh lại tham số khi evaluation hụt ngưỡng.
 
@@ -375,29 +406,29 @@ quan sát và RSS 20 ms có thể bỏ lỡ spike ngắn. Strict-ID recall tính
 là miss ngay cả khi khoảng cách bằng nhau.
 
 \subsection{Lưu trữ và kiểm tra kết quả tái lập}
-Để đối chiếu được quá trình thực hiện, chúng tôi lưu cấu hình, seed, phiên bản
-thư viện, ID query và tham số đã chọn cùng với kết quả từng lần đo. Chúng tôi
+Để đối chiếu được quá trình thực hiện, nhóm lưu cấu hình, seed, phiên bản
+thư viện, ID query và tham số đã chọn cùng với kết quả từng lần đo. Nhóm
 cũng giữ bản mã nguồn tương ứng với lần chạy, nhằm phân biệt kết quả đã báo cáo
 với các thay đổi mã nguồn về sau. Các dữ liệu này được tổ chức trong thư mục
 \code{outputs/benchmark_m3/reference} của mã nguồn nộp kèm.
 
-Trước khi tổng hợp báo cáo, chúng tôi nạp lại các file kết quả, kiểm tra checksum,
+Trước khi tổng hợp báo cáo, nhóm nạp lại các file kết quả, kiểm tra checksum,
 đối chiếu query ID và tính lại khoảng cách, Recall@10. Bước hậu kiểm này đạt
 trên 22 cấu hình evaluation. Đây là kiểm tra nội bộ của nhóm trên kết quả đã
 lưu, chưa phải một lần tái lập do nhóm khác thực hiện. Biểu đồ và bảng được sinh
-trực tiếp từ dữ liệu sau hậu kiểm; chúng tôi lưu thêm checksum của script và
+trực tiếp từ dữ liệu sau hậu kiểm; nhóm lưu thêm checksum của script và
 các file đầu vào, đầu ra để truy nguyên số liệu trong báo cáo.
 
-Chúng tôi cung cấp cấu hình và hướng dẫn thực hiện trong README để hỗ trợ việc
-chạy lại thí nghiệm. Kết quả dự đoán được đóng gói riêng trong
+Nhóm cung cấp cấu hình và hướng dẫn thực hiện trong README để hỗ trợ việc
+chạy lại thực nghiệm. Kết quả dự đoán được đóng gói riêng trong
 \code{reference-results.zip}, cho phép đối chiếu các ID và chỉ số đã báo cáo.
 Việc kiểm tra lại các file này xác nhận tính nhất quán của kết quả đã lưu;
-việc chạy lại toàn bộ thí nghiệm còn phụ thuộc dữ liệu, môi trường và phần cứng.
-Do tiêu chí chọn cấu hình có sử dụng thời gian đo, chúng tôi không kỳ vọng các
+việc chạy lại toàn bộ thực nghiệm còn phụ thuộc dữ liệu, môi trường và phần cứng.
+Do tiêu chí chọn cấu hình có sử dụng thời gian đo, nhóm không kỳ vọng các
 lần chạy trên máy khác sẽ cho cùng thời gian hoặc luôn chọn cùng tham số.
 
 \subsection{Kết luận}
-Qua bài tái lập, chúng tôi đã thực hành cài đặt LSH, sử dụng HNSW/IVF từ Faiss
+Qua bài thực nghiệm, nhóm đã cài đặt lại LSH, sử dụng HNSW/IVF từ Faiss
 và đối chiếu với Exact trên SIFT1M. Trong thiết lập đã đo ở 1M, HNSW có throughput
 cao nhất trong các cấu hình khảo sát; IVF có thời gian build thấp hơn HNSW và
 giữ recall cao. Exact cho kết quả canonical top-k và có tốc độ cạnh tranh ở 10K.
@@ -405,11 +436,12 @@ Với LSH, tuning giúp tăng recall nhưng implementation của nhóm vẫn ch�
 Exact; candidate set lớn là một yếu tố cần xem xét thêm bằng profiling.
 Phân tích bổ sung cho thấy thêm: so với vét cạn Faiss float32, HNSW 1M vẫn nhanh
 hơn khoảng 20 lần còn IVF ở ngưỡng 0,95 chỉ nhanh hơn 1,1--1,6 lần; single-query
-p50 của wrapper chủ yếu là overhead; và bộ nhớ HNSW khoảng 1,2 KB/vector khiến
-một máy 16 GiB chỉ chứa được cỡ 14 triệu vector nếu không nén.
-Những quan sát này giúp chúng tôi hiểu rõ hơn các đánh đổi của các phương pháp
+p50 của wrapper chủ yếu là overhead. Với bộ nhớ HNSW khoảng 1,2 KB/vector,
+nhóm ước lượng theo bundle cho máy 16 GiB là cỡ 14 triệu vector nếu không nén,
+chưa tính phần RAM dành cho hệ điều hành và bộ nhớ làm việc.
+Những quan sát này giúp nhóm hiểu rõ hơn các đánh đổi của các phương pháp
 đã học. Chúng chưa đủ để xác nhận mọi kết luận định lượng của các công bố gốc
-hoặc khẳng định ưu thế chung của một phương pháp ngoài phạm vi thí nghiệm này.
+hoặc khẳng định ưu thế chung của một phương pháp ngoài phạm vi thực nghiệm này.
 
 \clearpage
 \appendix
@@ -438,7 +470,7 @@ Tài liệu IndexHNSWFlat và IndexIVFFlat.
 \url{https://github.com/erikbern/ann-benchmarks}.
 \bibitem{local} Nhóm mini-project CO5135. \emph{Benchmark SIFT1M reference artifacts}, 02/12/2026.
 \code{outputs/benchmark_m3/reference}: manifest, selection, summary, metrics,
-target comparisons, audit và raw predictions. Đây là nguồn của mọi số đo trong báo cáo.
+target comparisons, audit và raw predictions. Đây là nguồn số đo reference; kết quả bổ sung dùng run đã nêu ở Mục~\ref{sec:extra}.
 \end{thebibliography}
 \normalsize
 \end{document}

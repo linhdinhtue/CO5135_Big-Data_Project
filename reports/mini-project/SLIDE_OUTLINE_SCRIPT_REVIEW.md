@@ -1,7 +1,7 @@
-# Outline slide và kịch bản mini-project — bản chờ review
+# Outline slide và kịch bản mini-project — kịch bản đã duyệt
 
-Ngày soạn: 02/12/2026 · **Cập nhật: 10/12/2026.** Nhóm đang rà soát kịch bản,
-chưa thiết kế slide hoặc chốt phân vai.
+Ngày soạn: 02/12/2026 · **Cập nhật: 10/12/2026.** Kịch bản đã được duyệt. Nhóm đã triển khai [nguồn Beamer 14 slide](slides/main.tex),
+chưa biên dịch hoặc kiểm tra bố cục PDF. Phân vai vẫn là dự kiến.
 
 Nguồn nội dung: [final report LaTeX hiện tại](latex/main.tex),
 [metrics reference](../../outputs/benchmark_m3/reference/metrics.csv),
@@ -556,5 +556,6 @@ Tuning một lượt vẫn là giới hạn; nhóm chưa đo nhiều seed hoặc
 4. Nếu vượt 15 phút sau tập, chuyển phần ngoại suy slide 8 và ví dụ tuning slide 7
    sang A2/A1; giữ nhãn baseline, run và các giới hạn chính.
 
-Đây là bản kịch bản để review. Nhóm chưa tạo slide, biên dịch deck hoặc quay video;
-trạng thái các đầu việc đó trong TODO vẫn giữ nguyên.
+Kịch bản đã được duyệt và chuyển thành nguồn Beamer 14 slide. Bốn phần dự phòng
+vẫn lưu tại đây, chưa thêm vào deck. Nhóm chưa biên dịch, kiểm tra bố cục PDF hoặc
+quay video; các bước hoàn thiện đó tiếp tục theo dõi trong TODO.

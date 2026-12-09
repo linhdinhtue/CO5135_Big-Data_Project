@@ -211,3 +211,12 @@ Nguồn report hiện đã có phần phân tích bổ sung; PDF local ở
 `final_report.pdf` và `final_report_latex.zip` chưa có tại đường dẫn đầu ra của
 script build. Lần rà soát này kiểm tra tài liệu với code/config và đường dẫn,
 không chạy lại benchmark, biên dịch hoặc xác nhận bố cục PDF.
+
+
+## Nguồn slide mini-project — 10/12/2026
+
+Kịch bản 14 slide đã được duyệt. Nhóm đã tạo [nguồn Beamer](../reports/mini-project/slides/main.tex),
+file theme và speaker notes xưng “nhóm”; [hướng dẫn local](../reports/mini-project/slides/README.md).
+Deck gồm đúng 14 frame chính, bốn phần dự phòng vẫn ở kịch bản. Lần này chỉ kiểm
+tra nguồn và số liệu, chưa biên dịch PDF, kiểm tra hiển thị hoặc quay video.
+Các checkbox hoàn thiện slide/video và nộp bài chưa đánh dấu hoàn tất.

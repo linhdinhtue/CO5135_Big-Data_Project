@@ -1,0 +1,35 @@
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{mini-project-theme}[2026/12/10 CO5135 Beamer]
+\RequirePackage{fontspec}
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
+\RequirePackage{booktabs,array,tabularx,tikz,pgfplots,pgfpages}
+\usetikzlibrary{positioning,arrows.meta}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{182C43}
+\definecolor{accent}{HTML}{1F5FBF}
+\definecolor{muted}{HTML}{526477}
+\definecolor{cExact}{HTML}{222222}
+\definecolor{cLSH}{HTML}{B85F00}
+\definecolor{cHNSW}{HTML}{1F5FBF}
+\definecolor{cIVF}{HTML}{00897B}
+\setbeamercolor{normal text}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=accent}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{block title}{fg=accent,bg=white}
+\setbeamercolor{block body}{fg=ink,bg=white}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize item}{\small\textbullet}
+\setbeamertemplate{footline}{\hspace{0.65cm}\parbox[b]{0.83\paperwidth}{\fontsize{6.5}{8}\selectfont\color{muted}\slidesource}\hfill{\scriptsize\insertframenumber/14}\hspace{0.5cm}\vspace{0.2cm}}
+\newcommand{\slidesource}{}
+\newcommand{\source}[1]{\gdef\slidesource{Nguồn: #1}}
+\newcommand{\context}[1]{{\small\color{muted}#1\par}\medskip}
+\newcommand{\takeaway}[1]{\medskip{\color{accent}\bfseries #1\par}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{5pt}
+\tikzset{step/.style={draw=accent,rounded corners=2pt,align=center,text width=2.6cm,minimum height=1.1cm,font=\small},flow/.style={-{Stealth},thick,accent}}
+\setbeameroption{hide notes}

@@ -17,7 +17,7 @@ outputs/
       selection.json
       summary.json
       source_snapshot/
-      eval_n.../                # job, raw NPZ, timing, bộ nhớ
+      eval_n.../                # job, timing, bộ nhớ; raw NPZ cần gói riêng khi clone
     run-001/                    # mặc định khi chạy mới
     reproduce-01/               # ví dụ tên tự đặt
 reports/mini-project/           # báo cáo đọc trực tiếp
@@ -74,7 +74,7 @@ Protocol hiện dùng 256 query evaluation, 3 repeat, một luồng; xem manifes
 ## Phân tích bổ sung và thực nghiệm D (sau review 04/12/2026)
 
 ```powershell
-# Chỉ đọc reference đã audit, không cần dataset (vài giây):
+# Đọc reference/pilot và run bổ sung theo latest.json, không cần dataset:
 .\.venv\Scripts\python.exe -m experiments.m4_extra_analysis
 # Đo bổ sung D1-D3 (cần data + ground truth; ~45 phút một luồng):
 .\.venv\Scripts\python.exe -m experiments.supplementary --run-name supp-02
@@ -87,10 +87,15 @@ không sửa source dùng cho reference. Mỗi cấu hình đo: batch/single the
 (*wrapper*), batch/single khi thiết lập luồng một lần ngoài timer (*clean*), lời gọi
 Faiss thuần (*core*), và thêm baseline Faiss `IndexFlatL2`. Không đo lại RSS/bundle.
 Kết quả ở `outputs/supplementary/<run>/` (`metrics.csv`, `manifest.json`,
-`size_*.json`; chạy lại cùng tên run sẽ dùng lại các N đã xong). Run `supp-01` chạy
+`size_*.json`). Mặc định tên là `supp-01`, không tự tăng. Khi chạy mới, nhóm chọn
+tên chưa tồn tại như `supp-02`: nếu trùng tên, code dùng lại các N đã xong nhưng
+vẫn ghi lại manifest/metrics của lần gọi hiện tại, không kiểm tra resume chặt như M3. Run `supp-01` chạy
 trên máy khác reference: chỉ so sánh tỷ lệ trong cùng run; recall khớp reference ở
 cả 26 cấu hình. `m4_extra_analysis` đọc run trong `outputs/supplementary/latest.json`
 và sinh `reports/mini-project/EXTRA_ANALYSIS.md` + `latex/generated/extra_*.tex`.
+Lệnh tổng hợp ghi đè các đầu ra này; cần đối chiếu lại phần diễn giải trong report
+nếu latest đã chuyển sang run mới. Nếu thiếu latest, script bỏ qua bảng bổ sung,
+không tự chạy D1–D3 hoặc xác nhận các bảng bổ sung cũ còn phù hợp.
 
 Nếu sau proxy công ty cần xác thực, `urllib`/Tectonic có thể lỗi 407; tải file raw
 bằng trình duyệt hoặc `curl --proxy-negotiate -U :` vào `data/raw/` rồi chạy lại
@@ -103,4 +108,6 @@ pipeline (file có sẵn sẽ được validate và dùng lại).
 ```
 
 Gói chỉ chứa hai thư mục reference và LSH pilot; gửi kèm source/config/docs hoặc
-repository. Không bao gồm `.env`, `.venv`, SIFT1M hay cache ground truth.
+repository. Không bao gồm `.env`, `.venv`, SIFT1M, cache ground truth hoặc
+`outputs/supplementary/`. Để chia sẻ phần D1–D3, gửi thêm thư mục supplementary
+gồm run đã dùng và `latest.json` tương ứng.

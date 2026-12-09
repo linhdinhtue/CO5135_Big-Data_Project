@@ -2,7 +2,7 @@
 
 Nhóm phân tích thêm dữ liệu reference và trình bày riêng kết quả đo bổ sung D1–D3. Hai phần dùng các run khác nhau; các tỷ lệ tốc độ được đối chiếu trong cùng run.
 
-Nhóm dùng `python -m experiments.m4_extra_analysis` để tổng hợp số liệu từ `outputs/benchmark_m3/reference/` (đã audit) và `outputs/benchmark_m3/lsh_pilot.json`. Checksum input/output trong `reports/mini-project/latex/generated/extra_provenance.json`.
+Nhóm dùng `python -m experiments.m4_extra_analysis` để tổng hợp số liệu từ `outputs/benchmark_m3/reference/` (đã audit) và `outputs/benchmark_m3/lsh_pilot.json`; phần D1–D3 dùng run bổ sung được chỉ ra bên dưới. Khi sinh lại, script chọn run qua `outputs/supplementary/latest.json`. Checksum input/output trong `reports/mini-project/latex/generated/extra_provenance.json`.
 
 ## B2. Scaling theo N: hồi quy log–log `metric ∝ N^b` (cấu hình 0,95; R² trong ngoặc)
 

@@ -4,7 +4,10 @@ Nhóm tổng hợp số liệu đã hậu kiểm thành biểu đồ và báo c�
 
 ## Đầu ra và tái tạo
 
-- Source: `reports/mini-project/latex/main.tex`; PDF: `reports/mini-project/final_report.pdf`.
+- Source: [main.tex](../reports/mini-project/latex/main.tex), kèm `.sty`, `images/` và `generated/`.
+- PDF local hiện có: [latex/main.pdf](../reports/mini-project/latex/main.pdf).
+  Script build tạo `reports/mini-project/final_report.pdf` và `final_report_latex.zip`;
+  đây là đường dẫn đầu ra, hiện chưa có trong checkout.
 - `python -m experiments.m4_figures`: audit reference rồi sinh PGFPlots, bảng và
   checksum provenance. Mọi trục có đơn vị; log scale được ghi trong caption.
 - `python -m experiments.build_report`: biên dịch PDF bằng Tectonic; có lựa chọn

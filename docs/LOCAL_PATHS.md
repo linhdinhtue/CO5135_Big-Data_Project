@@ -18,8 +18,9 @@ Nhóm lưu đường dẫn theo cấu trúc repository để có thể chuyển 
 Hiện tại JSON dùng path tương đối bình thường (`data/...`, `outputs/...`) với dấu
 `/`, không cần `${PROJECT_ROOT}` cho file bên trong repo. Placeholder cũ vẫn đọc
 được để tương thích; placeholder còn dùng trong log và đường dẫn ngoài repo.
-Các run đã công bố ở `reference/`, run mới tự tăng `run-001`, `run-002`, ... hoặc
-nhận `--run-name`. Timestamp UTC chỉ giữ trong metadata phục vụ truy nguyên.
+Các run ANN smoke và M3 đã công bố ở `reference/`; hai runner này tự tăng
+`run-001`, `run-002`, ... hoặc nhận `--run-name`. Runner bổ sung dùng tên mặc định
+`supp-01`, không tự tăng tên; khi đo mới cần chỉ định tên chưa tồn tại. Timestamp UTC chỉ giữ trong metadata phục vụ truy nguyên.
 
 Trước khi chia sẻ:
 

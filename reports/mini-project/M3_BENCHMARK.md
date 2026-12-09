@@ -101,4 +101,4 @@ LSH được cải thiện bằng tuning hash width/K/L và rerank chia chunk. N
 - Strict ID recall dùng ground truth canonical; lựa chọn đồng hạng khác vẫn có thể bị tính miss. Không sửa ground truth hoặc chọn tham số từ evaluation để tăng điểm.
 - Bundle index được serialize để đo bytes rồi xóa scratch; bao gồm state cần rerank, không phải compressed native index thuần. Chưa benchmark load-time index.
 
-M3 đã có số liệu cho cả bốn mức N. Biểu đồ và final report M4: xem [source LaTeX](latex/main.tex), [PDF](final_report.pdf) và `docs/M4_REPORT_DEMO.md`.
+M3 đã có số liệu cho cả bốn mức N. Biểu đồ và final report M4: xem [source LaTeX](latex/main.tex), [PDF local](latex/main.pdf) và [hướng dẫn M4](../../docs/M4_REPORT_DEMO.md).

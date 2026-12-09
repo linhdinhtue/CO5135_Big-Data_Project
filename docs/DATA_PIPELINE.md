@@ -8,7 +8,7 @@ Nhóm chuẩn bị SIFT1M theo quy trình dưới đây để các lần chạy 
 chuẩn hóa float32, tạo subset lồng nhau và tách query tuning/evaluation.
 Exact ground truth subset được triển khai ở bước riêng, xem
 [Exact Search và ground truth](EXACT_GROUND_TRUTH.md). Các adapter ANN đã có
-[hướng dẫn riêng](ANN_ADAPTERS.md); benchmark so sánh đầy đủ còn ở bước M3.
+[hướng dẫn riêng](ANN_ADAPTERS.md); benchmark so sánh đầy đủ được mô tả tại [M3](M3_BENCHMARK.md).
 
 ## 1. Môi trường
 
@@ -116,7 +116,7 @@ data/processed/sift1m/<fingerprint>/
 Fingerprint phụ thuộc SHA-256 raw, config, schema version và NumPy version.
 Manifest được ghi cuối cùng để đánh dấu preparation hoàn tất và chứa checksum
 từng output. Chạy `prepare` lại kiểm tra checksum trước khi dùng cache; thay đổi
-config/source tạo thư mục mới. Nếu output bị sửa/hỏng, pipeline báo lỗi để kiểm tra,
+recipe (raw checksum, config, schema version, NumPy hoặc output dtype) tạo thư mục mới. Code hiện không hash file source Python vào fingerprint preparation. Nếu output bị sửa/hỏng, pipeline báo lỗi để kiểm tra,
 không âm thầm chấp nhận. Bản preparation dở chưa có manifest sẽ được tạo lại.
 
 ```python
@@ -162,4 +162,4 @@ Các tests này không thay thế kiểm tra pipeline trên SIFT1M thật.
 - Chạy lại `prepare` xác minh checksum cache thành công.
 - Kiểm tra dữ liệu thật: bốn tập ID có đúng kích thước và lồng nhau; tuning/evaluation
   không giao nhau và phủ đủ 10.000 query; loader 10K trả đúng vector theo original ID.
-- Đây là kiểm tra data pipeline, chưa có kết quả benchmark tìm kiếm.
+- Đây là kết quả riêng của giai đoạn data pipeline; kết quả benchmark triển khai sau đó nằm trong [báo cáo M3](../reports/mini-project/M3_BENCHMARK.md).

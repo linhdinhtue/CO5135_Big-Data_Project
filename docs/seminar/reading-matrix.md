@@ -1,21 +1,5 @@
 # Reading matrix — Seminar ANN Search at Scale
 
-Nhóm lập bảng đọc để theo dõi nguồn, phần đã đối chiếu và luận điểm dự kiến sử dụng trong seminar. Việc có một nguồn trong danh sách không đồng nghĩa nhóm đã đọc hoặc xác minh toàn bộ nội dung.
-
-Ngày lập: 04/12/2026. Dùng cho seminar CO5135 (topic 13: *Finding similar
-high-dimensional Items for big data sets*).
-
-> **Trạng thái nguồn.** Các dòng dưới đây là thông tin thư mục và luận điểm
-> *dự kiến* trích dẫn, soạn từ kiến thức chung về lĩnh vực. Cột **Đã đọc** để
-> trống cho tới khi một thành viên mở bản chính thức, xác nhận tác giả/năm/venue
-> và tìm đúng đoạn hỗ trợ luận điểm. Chưa đánh dấu thì **chưa được trích như
-> đã kiểm chứng**. Các con số đánh dấu ⚠ phải lấy đúng từ paper trước khi lên slide.
-
-Phân công đọc: **A** = phần vấn đề / hashing / IVF / quantization (slide 1–7);
-**B** = graph / vượt RAM / hệ sinh thái / benchmark (slide 8–14).
-
-## 1. Bảng nguồn
-
 | ID | Nguồn (tác giả, năm, tiêu đề, venue) | Link chính thức | Họ / vai trò | Luận điểm dùng trong seminar | Slide | Người đọc | Đã đọc |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | R1 | Leskovec, Rajaraman, Ullman. *Mining of Massive Datasets*, ch. 3 "Finding Similar Items" | http://infolab.stanford.edu/~ullman/mmds/ch3a.pdf | Lecture / LSH | Nền tảng bài giảng: shingling, MinHash, banding, LSH families; seminar chỉ nhắc lại như cầu nối | 5 | A | [ ] |
@@ -43,7 +27,7 @@ Phân công đọc: **A** = phần vấn đề / hashing / IVF / quantization (s
 | R23 | Tài liệu chính thức: Apache Spark MLlib — Locality Sensitive Hashing (BucketedRandomProjectionLSH, MinHashLSH) | https://spark.apache.org/docs/latest/ml-features.html#locality-sensitive-hashing | Phân tán / hashing | LSH chạy phân tán trên Spark: approxNearestNeighbors, approxSimilarityJoin | 5, 9 | A | [ ] |
 | R24 | Tài liệu chính thức: Faiss wiki (Faiss indexes; Guidelines to choose an index) | https://github.com/facebookresearch/faiss/wiki | Thư viện | Bảng chọn index theo bộ nhớ và N (⚠ quy tắc chọn nlist lấy đúng từ wiki) | 6, 12 | B | [ ] |
 | R25 | Tài liệu chính thức: pgvector; Lucene/Elasticsearch kNN | https://github.com/pgvector/pgvector ; https://www.elastic.co/guide/en/elasticsearch/reference/current/knn-search.html | Hệ sinh thái | pgvector hỗ trợ IVFFlat và HNSW trong PostgreSQL; Elasticsearch kNN dựa trên HNSW của Lucene | 10 | B | [ ] |
-| R26 | Nhóm CO5135. Báo cáo cuối kỳ mini-project: run reference (`outputs/benchmark_m3/reference/`) và run bổ sung §7.4 (Faiss IndexFlatL2) | `reports/mini-project/final_report.pdf` | Thực nghiệm nhóm | **Chỉ một slide minh họa**, gắn nhãn "thực nghiệm nhóm, 1 CPU, 256 query"; speedup phải ghi rõ baseline (NumPy f64 ≈127× vs Faiss Flat ≈20× cho HNSW 1M) | 11 | A+B | [x] |
+| R26 | Nhóm CO5135. Báo cáo cuối kỳ mini-project: run reference (`outputs/benchmark_m3/reference/`) và run bổ sung §7.4 (Faiss IndexFlatL2) | [Nguồn report](../../reports/mini-project/latex/main.tex) | Thực nghiệm nhóm | **Chỉ một slide minh họa**, gắn nhãn "thực nghiệm nhóm, 1 CPU, 256 query"; speedup phải ghi rõ baseline (NumPy f64 ≈127× vs Faiss Flat ≈20× cho HNSW 1M) | 11 | A+B | [x] |
 
 ## 2. Ma trận so sánh phương pháp (bản nháp — điền nguồn khi đã đọc)
 
@@ -58,8 +42,3 @@ Phân công đọc: **A** = phần vấn đề / hashing / IVF / quantization (s
 | Graph + SSD | DiskANN | Vamana trên SSD + PQ trong RAM | Beam search, ít lần đọc SSD | R, L, độ dài mã PQ | Rất lâu | RAM: chỉ mã PQ | FreshDiskANN | Tỷ vector / một máy | Phụ thuộc SSD, build lâu | R16, R22 |
 | Phân tán | Sharding (Milvus), Spark LSH, R2 | Mỗi shard một index | Scatter–gather, merge top-k | số shard, replica | Song song | Chia theo shard | Hệ thống lo | Mở rộng ngang, HA | Độ trễ đuôi, chi phí mạng | R2, R19, R23 |
 
-## 3. Cách dùng bảng
-
-1. Người đọc mở link chính thức, sửa thông tin thư mục nếu khác, ghi số trang/mục hỗ trợ luận điểm vào cột luận điểm, rồi tick **Đã đọc**.
-2. Nguồn nào không truy cập được bản chính thức thì bỏ luận điểm đó khỏi slide, không trích gián tiếp.
-3. Trên slide chỉ dùng ID ngắn (vd. `[R13]`); danh mục đầy đủ ở slide cuối và trong tài liệu viết.

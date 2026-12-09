@@ -68,7 +68,7 @@ là 128 × 32.768 × 8 bytes = 32 MiB. Partition có thêm bản sao cùng kích
 ngoài các buffer BLAS và mảng top-k nhỏ.
 
 Base float64 có thể chiếm khoảng 1,024 GB ở N=1M, bên cạnh raw/memory map, bản sao
-float32 tạm khi build và các buffer khác. Con số này chỉ mô tả distance workspace; tổng RSS còn gồm các phần bộ nhớ khác. Chưa đo peak RAM trong đợt ground-truth này.
+float32 tạm khi build và các buffer khác. Ước lượng base ở đây khác với distance workspace 32 MiB nêu trên; tổng RSS còn gồm các phần bộ nhớ khác. Chưa đo peak RAM trong đợt ground-truth này.
 
 Manifest ghi build time và ground-truth search time. Đây là thời gian một lần tạo
 ground truth, chưa warm-up/lặp đo theo quy trình benchmark; không dùng làm bảng kết

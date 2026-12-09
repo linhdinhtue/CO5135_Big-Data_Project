@@ -97,8 +97,8 @@ Phạm vi này đánh giá scalability theo N trên dữ liệu 128-D; không ch
 
 ### M5 — Slide, video, đóng gói và nộp (04–05/12)
 
-Nhóm đã có [outline và kịch bản để review](SLIDE_OUTLINE_SCRIPT_REVIEW.md): 12 slide chính,
-14 phút, 3 slide dự phòng; phân vai và demo là đề xuất. Nhóm sẽ thống nhất
+Nhóm đã có [outline và kịch bản để review](../reports/mini-project/SLIDE_OUTLINE_SCRIPT_REVIEW.md): 14 slide chính,
+14 phút, 4 slide dự phòng; cập nhật theo report hiện tại ngày 10/12/2026, gồm Mục 7. Phân vai và demo 60 giây là đề xuất. Nhóm sẽ thống nhất
 kịch bản trước khi thiết kế slide; hiện nội dung vẫn là bản nháp.
 
 - [ ] Làm slide final từ kết quả thật; không dùng nguyên proposal làm báo cáo final.
@@ -195,9 +195,19 @@ Nhóm dự kiến tổ chức các đầu ra theo cấu trúc dưới đây.
 
 ## 13. M4 hoàn tất — 02/12/2026
 
-- Source [LaTeX](../reports/mini-project/latex/main.tex), [PDF final 9 trang](../reports/mini-project/final_report.pdf), [ZIP dùng cho Overleaf](../reports/mini-project/final_report_latex.zip).
+- Source [LaTeX](../reports/mini-project/latex/main.tex), PDF 9 trang và ZIP được ghi nhận tại mốc này (đường dẫn đóng gói: `reports/mini-project/final_report.pdf`, `reports/mini-project/final_report_latex.zip`).
 - `experiments.m4_figures` audit lại reference trước khi sinh hình/bảng; lưu checksum input, output và script trong `latex/generated/provenance.json`. Dùng PGFPlots, không cần matplotlib.
 - Phân tích trade-off, batch/single latency, RSS/bundle, chi phí build và ước lượng hoàn vốn; công bố mẫu 256 evaluation query, giới hạn tuning một lượt và build một lần.
 - 36 tests và dependency check đạt; audit 22 cấu hình đạt; demo cache 10K/1M đạt. Biên dịch Tectonic thành công, render/kiểm tra đủ 9 trang; không có overfull box hay missing glyph ở bản cuối.
 - [Hướng dẫn M4 và demo](M4_REPORT_DEMO.md), [hướng dẫn LaTeX](../reports/mini-project/latex/README.md). M5 còn slide final, quay video và đóng gói/nộp bài; chưa đánh dấu hoàn tất.
 - Nhóm đã chỉnh giọng văn báo cáo thành bài tái lập thực nghiệm các phương pháp đã công bố; mục 7.2 viết theo ngôi tác giả, phân biệt hậu kiểm nội bộ với tái lập từ bên ngoài. Không tuyên bố khớp nguyên vẹn thiết lập/số đo của bài báo gốc. PDF và ZIP LaTeX đã biên dịch, kiểm tra lại; số liệu giữ nguyên.
+
+
+## Đối chiếu checkout — 10/12/2026
+
+Nhóm giữ số trang và số tests trong các mục theo ngày như ghi nhận lịch sử.
+Nguồn report hiện đã có phần phân tích bổ sung; PDF local ở
+[latex/main.pdf](../reports/mini-project/latex/main.pdf). Các file đóng gói
+`final_report.pdf` và `final_report_latex.zip` chưa có tại đường dẫn đầu ra của
+script build. Lần rà soát này kiểm tra tài liệu với code/config và đường dẫn,
+không chạy lại benchmark, biên dịch hoặc xác nhận bố cục PDF.

@@ -46,7 +46,11 @@
 {\large\itshape Tái lập thực nghiệm trên SIFT1M\par}
 \vspace{0.5cm}
 {\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
-\vspace{0.7cm}
+
+\vspace{0.3cm}
+\vspace{0.5cm}{\normalsize\textbf{Giảng viên hướng dẫn:} PGS. TS. Thoại Nam \par}
+\vspace{0.3cm}
+
 \begin{tabular}{ll}\toprule
 \textbf{Thành viên} & \textbf{Mã số học viên}\\\midrule
 Đinh Trương Tuệ Linh & 2570441\\
@@ -146,12 +150,12 @@ IVF ở đây lưu vector đầy đủ, không phải IVF-PQ.
 \section{Thiết kế thực nghiệm và kiểm chứng}
 \begin{center}\small
 \begin{tabular}{p{3.6cm}p{11.8cm}}\toprule
-Thành phần & Thiết lập\\\midrule
-Máy đo & Windows 10 build 19044; CPU được hệ thống ghi nhận là Intel64 Family 6 Model 142 Stepping 10; RAM 15,83 GiB.\\
-Runtime & Python 3.10.11, NumPy 2.2.6, Faiss CPU 1.13.2, threadpoolctl 3.6.0, psutil 7.0.0.\\
+Tiêu chí & Thông tin chi tiết\\\midrule
+Cấu hình Phần cứng & Windows 10 build 19044; CPU được hệ thống ghi nhận là Intel64 Family 6 Model 142 Stepping 10; RAM 15,83 GiB.\\
+Phiên bản Thư viện & Python 3.10.11, NumPy 2.2.6, Faiss CPU 1.13.2, threadpoolctl 3.6.0, psutil 7.0.0.\\
 Luồng & BLAS 1; Faiss OpenMP 1; worker tuần tự, process riêng.\\
 Tuning & Pilot LSH trên đủ 1.000 tuning query ở 10K; tuning từng N trên mẫu 256 tuning query.\\
-Evaluation & Cùng 256 query lấy mẫu từ split 9.000 cho mọi N và phương pháp; seed lấy mẫu 20261202, seed thuật toán 42.\\
+Đánh giá & Cùng 256 query lấy mẫu từ split 9.000 cho mọi N và phương pháp; seed lấy mẫu 20261202, seed thuật toán 42.\\
 Đo batch & Warm-up 16 query, batch size 128; 3 repeat, báo median/std/min/max.\\
 Đo từng query & 16 query, mỗi query đo 3 lần; p50/p95 từ 48 quan sát, không phải SLA.\\
 Build và memory & Một build/worker; RSS sample 20 ms; serialize bundle thực để lấy bytes rồi xóa file tạm.\\\bottomrule

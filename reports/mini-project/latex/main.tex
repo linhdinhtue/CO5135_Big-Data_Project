@@ -1,19 +1,6 @@
-% % !TeX program = xelatex
-% \documentclass[11pt,a4paper]{article}
-% \usepackage{hcmut-bigdata}
-% \begin{document}
-
-
 % !TeX program = xelatex
 \documentclass[11pt,a4paper]{article}
 \usepackage{fontspec}
-
-% % Chọn một họ font cho toàn bộ phần văn bản.
-% \IfFontExistsTF{Source Sans 3}
-%   {\newcommand{\ReportFont}{Source Sans 3}}
-%   {\IfFontExistsTF{Noto Sans}
-%      {\newcommand{\ReportFont}{Noto Sans}}
-%      {\newcommand{\ReportFont}{Latin Modern Sans}}}
 
 % Ưu tiên TeX Gyre Termes, sau đó thử các font có chân dự phòng.
 \IfFontExistsTF{TeX Gyre Termes}
@@ -59,11 +46,7 @@
 {\large\itshape Tái lập thực nghiệm trên SIFT1M\par}
 \vspace{0.5cm}
 {\color{bklight}\rule{0.9\linewidth}{1.2pt}}\par
-
 \vspace{0.7cm}
-\vspace{0.5cm}{\normalsize\textbf{Giảng viên hướng dẫn:} PGS. TS. Thoại Nam \par}
-\vspace{0.7cm}
-
 \begin{tabular}{ll}\toprule
 \textbf{Thành viên} & \textbf{Mã số học viên}\\\midrule
 Đinh Trương Tuệ Linh & 2570441\\
@@ -89,17 +72,21 @@ Tại 1M, cấu hình chọn cho recall tối thiểu 0,95 của HNSW đạt Rec
 227,38 QPS, đổi lại thời gian build thấp hơn HNSW. LSH đạt recall 0,96016 nhưng
 chỉ đạt 2,25 QPS, chậm hơn Exact trong implementation này. Kết quả cho thấy cần
 xem xét đồng thời chất lượng, chế độ truy vấn, build time và tài nguyên;
-đạt recall cao không tự động đồng nghĩa với tăng tốc. Một run bổ sung tái tạo
-đúng recall ở mọi cấu hình và thêm baseline Faiss Flat: so với vét cạn float32,
-HNSW 1M vẫn nhanh hơn khoảng 20 lần.
+đạt recall cao không tự động đồng nghĩa với tăng tốc. Một run bổ sung trên máy
+khác tái tạo đúng recall ở mọi cấu hình của reference và thêm baseline Faiss Flat
+(vét cạn float32): trong cùng run này, HNSW 1M nhanh hơn Exact NumPy khoảng 77 lần
+nhưng chỉ nhanh hơn Faiss Flat khoảng 20 lần.
 
 \textbf{Phạm vi thực nghiệm.} Nhóm đo trên một máy CPU, một dataset và
 một mẫu query cố định trong mỗi run. Nhóm chưa benchmark toàn bộ 9.000 query evaluation
 hay đánh giá GPU và hệ thống phân tán.
 
 \medskip
-{\small Mốc hoàn thiện thực nghiệm và báo cáo reference: 02/12/2026.\par
+{\small Mốc hoàn thiện thực nghiệm và báo cáo reference: 02/12/2026; run bổ sung
+\code{outputs/supplementary/supp-01}: 04/12/2026.\par
 Run tham chiếu: \code{outputs/benchmark_m3/reference}.\par}
+\clearpage
+\tableofcontents
 \clearpage
 \section{Bài toán, dữ liệu và phương pháp}
 \subsection{Mục tiêu và phạm vi tái lập}
@@ -109,14 +96,18 @@ bình phương $d^2(q,x)=\sum_{j=1}^{128}(q_j-x_j)^2$, giữ nguyên thứ tự 
 Nhóm triển khai và chạy lại các phương pháp đã công bố để tìm hiểu đánh đổi
 giữa recall, tốc độ, thời gian xây chỉ mục và bộ nhớ khi tăng $N$. Cơ sở của bài
 là LSH p-stable của Datar và cộng sự\cite{datar}, HNSW của Malkov và
-Yashunin\cite{hnsw}, cùng các implementation Faiss\cite{faiss}. Bộ dữ liệu được
-lấy từ ANN-Benchmarks\cite{annbench}; nhóm tự xây dựng quy trình đo trong phạm vi
+Yashunin\cite{hnsw}, cấu trúc inverted file với coarse quantizer như trong IVFADC và product
+quantization của Jégou và cộng sự\cite{pq}, cùng các implementation
+Faiss\cite{faiss,faisslib}. Nền tảng LSH cho khoảng cách Euclid cũng được trình bày
+trong tài liệu môn học\cite{mmds,course}. Bộ dữ liệu được
+lấy từ ANN-Benchmarks\cite{annbench,annbenchpaper}; nhóm tự xây dựng quy trình đo trong phạm vi
 môn học, không chạy lại toàn bộ framework ANN-Benchmarks. Do thiết lập phần cứng,
 tham số và số query khác các công bố gốc, nhóm chỉ báo cáo kết quả tái lập
 trong thiết lập này, chưa kết luận đã khớp các số đo của tác giả gốc.
 
 \subsection{Dữ liệu và ground truth}
-SIFT1M được lấy từ bản HDF5 của ANN-Benchmarks\cite{annbench}: 1M base vector,
+SIFT1M được lấy từ bản HDF5 của ANN-Benchmarks\cite{annbench}; bộ ANN\_SIFT1M gốc
+do Jégou và cộng sự công bố\cite{pq,texmex}. Dữ liệu gồm 1M base vector,
 10.000 query, 128 chiều, metric L2 và top-100 tham chiếu full-set. Trong pipeline, nhóm
 kiểm tra shape, dtype, tính hữu hạn, ID và checksum; dữ liệu xử lý lưu float32.
 Các tập 10K, 100K, 500K và 1M dùng ID lồng nhau để giữ quan hệ giữa các quy mô.
@@ -141,11 +132,12 @@ $b\sim U[0,w)$. Mỗi bảng ghép $K$ hash; lấy hợp candidate từ một bu
 trong $L$ bảng, loại trùng rồi rerank. Không multi-probe, không giới hạn candidate,
 không exact fallback. Rerank float64 chia chunk 8.192 vector để hạn chế workspace.
 
-\textbf{HNSW.} Nhóm sử dụng Faiss \code{IndexHNSWFlat}, đồ thị phân cấp theo hướng tiếp
-cận HNSW\cite{hnsw}. Cố định $M=16$, $efConstruction=100$; tuning $efSearch$.
+\textbf{HNSW.} Nhóm sử dụng Faiss \code{IndexHNSWFlat}\cite{faiss,faisslib}, đồ thị
+phân cấp theo hướng tiếp cận HNSW\cite{hnsw}. Cố định $M=16$, $efConstruction=100$; tuning $efSearch$.
 Trả 10 candidate và rerank float64. Không nén vector bằng product quantization.
 
-\textbf{IVF.} Nhóm sử dụng Faiss \code{IndexIVFFlat} theo L2\cite{faiss}. Huấn luyện
+\textbf{IVF.} Nhóm sử dụng Faiss \code{IndexIVFFlat} theo L2\cite{faiss,faisslib}; cấu
+trúc inverted file với coarse quantizer theo hướng của Jégou và cộng sự\cite{pq}. Huấn luyện
 centroid chỉ từ base, chia vector vào inverted lists, tìm trong $nprobe$ lists
 được chọn. Dùng $nlist=\max(100,\lfloor\sqrt{N}\rfloor)$; rerank 32 candidate.
 IVF ở đây lưu vector đầy đủ, không phải IVF-PQ.
@@ -225,7 +217,7 @@ batch amortized time khoảng 0,355 ms/query nhưng single-query p50 khoảng 10
 p95 khoảng 12,14 ms. Vì hai chế độ đo khác nhau, nhóm phân tích riêng các chỉ số này. Wrapper
 thiết lập thread limits và rerank theo lời gọi; batch phân bổ overhead trên nhiều
 query. Run bổ sung ở Mục~\ref{sec:overhead} xác nhận bằng đo trực tiếp: mỗi lời
-gọi wrapper tốn thêm khoảng 5--9 ms, nên p50/p95 ở đây phản ánh chủ yếu overhead
+gọi wrapper tốn thêm khoảng 4--9 ms, nên p50/p95 ở đây phản ánh chủ yếu overhead
 của wrapper chứ không phải chi phí thuật toán.
 
 \textbf{Biến thiên giữa các quy mô đo.}
@@ -311,8 +303,8 @@ lại đúng các cấu hình đã khóa, cùng 256 evaluation query, cùng tham
 \emph{một máy khác} (Intel i7-11850H, 31,5 GiB RAM, Python 3.11.9; NumPy/Faiss
 cùng phiên bản). Số tuyệt đối của run bổ sung vì vậy không đặt cạnh số reference;
 mọi tỷ lệ trong (ii) chỉ so sánh trong cùng run. Run bổ sung tái tạo
-\emph{đúng} Recall@10 của reference ở cả 26 cấu hình, kể cả trường hợp HNSW 500K
-hụt ngưỡng 0,90. Bảng được sinh bởi \code{experiments.m4_extra_analysis}, checksum
+\emph{đúng} Recall@10 của reference ở cả 22 cấu hình evaluation, kể cả trường hợp
+HNSW 500K hụt ngưỡng 0,90; thêm 4 cấu hình Faiss Flat mới (một ở mỗi N, recall 1). Bảng được sinh bởi \code{experiments.m4_extra_analysis}, checksum
 trong \code{generated/extra_provenance.json}.
 
 \subsection{Đường Recall--QPS đầy đủ từ grid tuning}
@@ -338,11 +330,11 @@ N, đây là xu hướng thực nghiệm, không phải chứng minh độ phứ
 \subsection{Overhead trong single-query latency}\label{sec:overhead}
 \begin{center}\small\input{generated/extra_single_ratio.tex}\end{center}
 Trong run reference, p50 single-query lớn hơn batch ms/query tới 44 lần (Exact 10K)
-và HNSW 10K có p50 lớn hơn HNSW 1M; LSH, vốn có search chậm, gần như không chênh.
+và HNSW 10K có p50 lớn hơn HNSW 1M; LSH, vốn có search chậm, chênh ít (2,3 lần ở 10K, gần như không chênh ở 1M).
 Để kiểm tra trực tiếp trong run bổ sung, ngoài chế độ đo như M3 (\emph{wrapper}), nhóm đặt giới hạn luồng một lần ngoài timer và vô hiệu hoá việc thiết lập luồng
 trong từng lời gọi (\emph{clean}), đồng thời đo riêng lời gọi Faiss (\emph{core}).
 \begin{center}\footnotesize\input{generated/extra_supp_latency.tex}\end{center}
-Mỗi lời gọi wrapper tốn thêm khoảng 5--9 ms. Ở 1M, HNSW có p50 wrapper 5,94 ms
+Mỗi lời gọi wrapper tốn thêm khoảng 4--9 ms. Ở 1M, HNSW có p50 wrapper 5,94 ms
 nhưng p50 clean chỉ 0,33 ms; với Exact 1M, search thật (khoảng 120 ms) lấn át
 overhead nên hai chế độ gần như bằng nhau. Cột cuối là tỷ lệ thời gian batch không
 nằm trong Faiss (rerank Python và chuyển đổi): 65--71\% ở 10K, 37\% với HNSW 1M,
@@ -360,9 +352,11 @@ recall 1 ở mọi N). Từ 100K trở lên, Faiss Flat nhanh hơn Exact NumPy k
 Faiss Flat, HNSW tại cấu hình 0,95 vẫn nhanh hơn khoảng 2,3 / 10,5 / 20,1 lần ở
 100K / 500K / 1M, còn IVF chỉ nhanh hơn 1,1--1,6 lần: với $nprobe=64$ để đạt 0,95,
 IVF-Flat quét nhiều list mà vẫn tính khoảng cách đầy đủ. Ở 10K, cả hai ANN không
-nhanh hơn vét cạn. Vì vậy, nhóm báo cáo speedup 127 lần của HNSW 1M trong tóm tắt và Hình~3
-với mốc so sánh là \emph{baseline NumPy}; so với vét cạn tối ưu hơn, lợi thế của HNSW vẫn
-rõ nhưng nhỏ hơn một bậc.
+nhanh hơn vét cạn. Trong cùng run bổ sung, HNSW 1M nhanh hơn Exact NumPy 76,7 lần nhưng nhanh hơn
+Faiss Flat 20,1 lần: đổi baseline làm speedup giảm khoảng 3,8 lần. Vì vậy, speedup
+127 lần của HNSW 1M trong tóm tắt và Hình~3 (run reference) chỉ có nghĩa với mốc so sánh
+là \emph{baseline NumPy}; so với vét cạn tối ưu hơn, lợi thế của HNSW vẫn rõ nhưng nhỏ hơn
+đáng kể. Không so trực tiếp con số 127 lần với 20 lần vì hai run chạy trên hai máy khác nhau.
 
 \subsection{Bộ nhớ theo vector và ngoại suy quy mô}
 \begin{center}\small\input{generated/extra_memory.tex}\end{center}
@@ -370,8 +364,8 @@ Từ bundle đo ở 1M, HNSW cần khoảng 1.176 byte/vector, gấp khoảng 2,
 vector float32 thô (512 byte) vì lưu cả đồ thị và state rerank. Ngoại suy tuyến
 tính (ước tính, không đo), máy đo 15,8 GiB sẽ không chứa được bundle HNSW khi N
 vượt khoảng 14 triệu vector; 100M vector cần khoảng 110 GiB và 1B vector khoảng
-1,1 TiB. Ở quy mô đó cần nén vector (IVF-PQ), index trên đĩa hoặc chia shard trên
-nhiều máy; đây là hướng mở rộng của đề tài, không nằm trong phạm vi đo.
+1,1 TiB. Ở quy mô đó cần nén vector (IVF-PQ\cite{pq}), index trên đĩa hoặc chia shard trên
+nhiều máy\cite{faisspaper}; đây là hướng mở rộng của đề tài, không nằm trong phạm vi đo.
 
 \subsection{Độ ổn định của phép đo và LSH pilot}
 \begin{center}\small\input{generated/extra_stability.tex}\end{center}
@@ -438,14 +432,33 @@ cao nhất trong các cấu hình khảo sát; IVF có thời gian build thấp 
 giữ recall cao. Exact cho kết quả canonical top-k và có tốc độ cạnh tranh ở 10K.
 Với LSH, tuning giúp tăng recall nhưng implementation của nhóm vẫn chậm hơn
 Exact; candidate set lớn là một yếu tố cần xem xét thêm bằng profiling.
-Phân tích bổ sung cho thấy thêm: so với vét cạn Faiss float32, HNSW 1M vẫn nhanh
-hơn khoảng 20 lần còn IVF ở ngưỡng 0,95 chỉ nhanh hơn 1,1--1,6 lần; single-query
+Phân tích bổ sung cho thấy thêm: trong cùng run, so với vét cạn Faiss float32,
+HNSW 1M vẫn nhanh hơn khoảng 20 lần (so với Exact NumPy là khoảng 77 lần) còn IVF ở
+ngưỡng 0,95 chỉ nhanh hơn 1,1--1,6 lần; single-query
 p50 của wrapper chủ yếu là overhead. Với bộ nhớ HNSW khoảng 1,2 KB/vector,
 nhóm ước lượng theo bundle cho máy 16 GiB là cỡ 14 triệu vector nếu không nén,
 chưa tính phần RAM dành cho hệ điều hành và bộ nhớ làm việc.
 Những quan sát này giúp nhóm hiểu rõ hơn các đánh đổi của các phương pháp
 đã học. Chúng chưa đủ để xác nhận mọi kết luận định lượng của các công bố gốc
 hoặc khẳng định ưu thế chung của một phương pháp ngoài phạm vi thực nghiệm này.
+
+\subsection{Hướng phát triển}
+Từ các giới hạn và phân tích ở trên, nhóm đề xuất các hướng mở rộng theo thứ tự
+ưu tiên. Đây là đề xuất, chưa được triển khai hay đo trong báo cáo này.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item \textbf{Giảm overhead wrapper.} Đặt giới hạn luồng một lần cho cả phiên và
+vector hóa bước rerank theo batch, để số đo single-query phản ánh chi phí thuật toán
+(Mục~\ref{sec:overhead} cho thấy phần này chiếm tới 65--71\% thời gian ở 10K).
+\item \textbf{Cải thiện LSH.} Thử multi-probe, giới hạn số candidate hoặc bảng băm
+native để kiểm tra LSH có cạnh tranh được khi không phải rerank 20--44\% base.
+\item \textbf{Nén vector cho quy mô lớn hơn.} Đánh giá IVF-PQ\cite{pq} để đo đánh đổi
+recall--bộ nhớ khi N vượt giới hạn RAM ước tính ở Mục~\ref{sec:extra}.
+\item \textbf{Tăng độ tin cậy thống kê.} Đánh giá trên toàn bộ 9.000 query evaluation,
+nhiều seed lấy mẫu và lặp build để có khoảng tin cậy.
+\item \textbf{Mở rộng điều kiện đo.} Thêm dataset có số chiều khác (ví dụ GIST 960-D),
+chạy đa luồng và workload có cập nhật dữ liệu; với quy mô vượt một máy, thử chia shard
+theo hướng của Faiss\cite{faisspaper}.
+\end{itemize}
 
 \clearpage
 \appendix
@@ -457,21 +470,43 @@ bundle adapter không nén. Cấu hình Exact có recall 1 và đóng vai trò b
 CSV đầy đủ có cả ngưỡng 0,90, repeat timings và single-query latency; không suy
 ra latency single-query từ bảng QPS này. MiB = $2^{20}$ bytes.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \raggedright
 \bibitem{datar} M. Datar, N. Immorlica, P. Indyk và V. S. Mirrokni.
 \emph{Locality-sensitive hashing scheme based on p-stable distributions}.
 SoCG, 2004, tr. 253--262.
-\href{https://research.google/pubs/locality-sensitive-hashing-scheme-based-on-p-stable-distributions/}{Trang công bố của tác giả}.
+DOI: 10.1145/997817.997857.
 \bibitem{hnsw} Yu. A. Malkov và D. A. Yashunin.
 \emph{Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs}.
-arXiv:1603.09320, 2016, bản sửa đổi 2018.
-\url{https://arxiv.org/abs/1603.09320}.
+IEEE Transactions on Pattern Analysis and Machine Intelligence, 42(4):824--836, 2020.
+DOI: 10.1109/TPAMI.2018.2889473. Bản arXiv: \url{https://arxiv.org/abs/1603.09320}.
 \bibitem{faiss} Meta/Faiss contributors. \emph{Faiss indexes}.
 Tài liệu IndexHNSWFlat và IndexIVFFlat.
 \url{https://github.com/facebookresearch/faiss/wiki/Faiss-indexes}.
+\bibitem{pq} H. Jégou, M. Douze và C. Schmid.
+\emph{Product quantization for nearest neighbor search}.
+IEEE Transactions on Pattern Analysis and Machine Intelligence, 33(1):117--128, 2011.
+DOI: 10.1109/TPAMI.2010.57.
+\bibitem{faisslib} M. Douze, A. Guzhva, C. Deng, J. Johnson, G. Szilvasy, P.-E. Mazaré,
+M. Lomeli, L. Hosseini và H. Jégou. \emph{The Faiss library}. arXiv:2401.08281, 2024.
+\url{https://arxiv.org/abs/2401.08281}.
+\bibitem{faisspaper} J. Johnson, M. Douze và H. Jégou.
+\emph{Billion-scale similarity search with GPUs}.
+IEEE Transactions on Big Data, 7(3):535--547, 2021.
+\url{https://arxiv.org/abs/1702.08734}.
 \bibitem{annbench} ANN-Benchmarks contributors. \emph{ANN-Benchmarks: datasets and benchmark framework}.
 \url{https://github.com/erikbern/ann-benchmarks}.
+\bibitem{annbenchpaper} M. Aumüller, E. Bernhardsson và A. Faithfull.
+\emph{ANN-Benchmarks: A benchmarking tool for approximate nearest neighbor algorithms}.
+Information Systems, 87:101374, 2020. DOI: 10.1016/j.is.2019.02.006.
+\bibitem{texmex} H. Jégou, M. Douze và C. Schmid. \emph{Datasets for approximate nearest
+neighbor search} (TEXMEX corpus: ANN\_SIFT1M, ANN\_GIST1M, ANN\_SIFT1B).
+\url{http://corpus-texmex.irisa.fr/}.
+\bibitem{mmds} J. Leskovec, A. Rajaraman và J. D. Ullman. \emph{Mining of Massive Datasets},
+chương 3: Finding Similar Items. Cambridge University Press.
+\url{http://www.mmds.org}.
+\bibitem{course} Lê Thanh Vân. \emph{Finding similar items} (slide bài giảng môn Big Data
+CO5135), Trường Đại học Bách khoa -- ĐHQG-HCM, học kỳ 261.
 \bibitem{local} Nhóm mini-project CO5135. \emph{Benchmark SIFT1M reference artifacts}, 02/12/2026.
 \code{outputs/benchmark_m3/reference}: manifest, selection, summary, metrics,
 target comparisons, audit và raw predictions. Đây là nguồn số đo reference; kết quả bổ sung dùng run đã nêu ở Mục~\ref{sec:extra}.

@@ -1,0 +1,28 @@
+\contentsline {section}{\numberline {1}Bài toán, dữ liệu và phương pháp}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Mục tiêu và phạm vi tái lập}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Dữ liệu và ground truth}{3}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Các phương pháp được tái lập và cách triển khai}{3}{subsection.1.3}%
+\contentsline {section}{\numberline {2}Thiết kế thực nghiệm và kiểm chứng}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Tuning và khóa lựa chọn}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Định nghĩa chỉ số và phạm vi timer}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Tính đúng và nguồn dữ liệu}{4}{subsection.2.3}%
+\contentsline {section}{\numberline {3}Recall và throughput}{5}{section.3}%
+\contentsline {section}{\numberline {4}Khả năng mở rộng của query}{6}{section.4}%
+\contentsline {section}{\numberline {5}Chi phí xây chỉ mục và tài nguyên}{7}{section.5}%
+\contentsline {section}{\numberline {6}Trade-off và lựa chọn theo workload}{8}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Các cấu hình dùng trong hình theo N}{8}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Diễn giải theo nhu cầu}{8}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Ước lượng hoàn vốn build, chỉ cho batch workload}{8}{subsection.6.3}%
+\contentsline {section}{\numberline {7}Phân tích bổ sung và kiểm chứng đo lường}{9}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Đường Recall--QPS đầy đủ từ grid tuning}{9}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Xu hướng scaling theo N}{10}{subsection.7.2}%
+\contentsline {subsection}{\numberline {7.3}Overhead trong single-query latency}{10}{subsection.7.3}%
+\contentsline {subsection}{\numberline {7.4}Baseline vét cạn thứ hai: Faiss IndexFlatL2}{11}{subsection.7.4}%
+\contentsline {subsection}{\numberline {7.5}Bộ nhớ theo vector và ngoại suy quy mô}{11}{subsection.7.5}%
+\contentsline {subsection}{\numberline {7.6}Độ ổn định của phép đo và LSH pilot}{12}{subsection.7.6}%
+\contentsline {section}{\numberline {8}Giới hạn, tái lập và kết luận}{13}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Giới hạn ảnh hưởng đến kết luận}{13}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Lưu trữ và kiểm tra kết quả tái lập}{13}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Kết luận}{13}{subsection.8.3}%
+\contentsline {subsection}{\numberline {8.4}Hướng phát triển}{14}{subsection.8.4}%
+\contentsline {section}{\numberline {A}Bảng số liệu: cấu hình chọn cho ngưỡng 0,95}{15}{appendix.A}%

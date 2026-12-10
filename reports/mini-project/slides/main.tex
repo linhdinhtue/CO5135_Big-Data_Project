@@ -1,5 +1,6 @@
 % !TeX program = xelatex
 % Build from this directory. Exactly 14 frames; no overlays or appendix frames.
+% Speaker notes are optional: put notes/slide-XX.tex next to this file.
 \documentclass[aspectratio=169,11pt]{beamer}
 \usepackage{mini-project-theme}
 \title{Tái lập tìm kiếm tương tự trên SIFT1M}
@@ -12,50 +13,69 @@
 
 % 01 / 00:00–00:35
 \source{Nhóm CO5135, final report, Mục 1.1}
-\begin{frame}[t]{Tái lập tìm kiếm tương tự trên SIFT1M}
-\context{CO5135 Big Data \hfill Mini-project}
-\vspace{0.3cm}
-{\LARGE\bfseries Exact Search và\par Approximate Nearest Neighbor\par}
-\medskip
-{\large Đánh đổi recall, tốc độ và tài nguyên\par}
-\vspace{0.5cm}
+\begin{frame}[plain,t]
+\begin{tikzpicture}[remember picture,overlay]
+  \fill[bkdark] (current page.north west) rectangle ([yshift=-0.75cm]current page.north east);
+  \fill[bklight] ([yshift=-0.75cm]current page.north west) rectangle ([yshift=-0.83cm]current page.north east);
+  \node[anchor=west,text=white,font=\small\bfseries] at ([xshift=0.8cm,yshift=-0.375cm]current page.north west)
+    {TRƯỜNG ĐẠI HỌC BÁCH KHOA -- ĐHQG-HCM};
+  \node[anchor=east,text=white!80!bklight,font=\small] at ([xshift=-0.8cm,yshift=-0.375cm]current page.north east)
+    {Khoa Khoa học và Kỹ thuật Máy tính};
+  \fill[paper] ([yshift=1.55cm]current page.south west) rectangle (current page.south east);
+  \fill[bkdark] (current page.south west) rectangle ([yshift=0.12cm]current page.south east);
+  \node[anchor=east] at ([xshift=-0.8cm,yshift=0.83cm]current page.south east)
+    {\includegraphics[height=1.25cm]{hcmut-logo.png}};
+\end{tikzpicture}\par
+\vspace*{0.9cm}
+{\small\color{muted}CO5135 Big Data \textbullet{} Học kỳ 261 \textbullet{} Mini-project\par}
+\vspace{0.25cm}
+{\fontsize{26}{30}\selectfont\bfseries\color{bkdark}Exact Search và\par
+Approximate Nearest Neighbor\par}
+\vspace{0.2cm}
+{\large\color{bklight}Đánh đổi recall, tốc độ và tài nguyên trên SIFT1M\par}
+\vspace{0.35cm}
 \begin{tikzpicture}
-\node[step] (q) {Query SIFT\\128 chiều};
-\node[step,right=0.55cm of q] (x) {Tập base\\10K đến 1M vector};
-\node[step,right=0.55cm of x] (k) {Top-10\\khoảng cách L2};
+\node[stage] (q) {Query SIFT\\128 chiều};
+\node[stage,right=0.6cm of q] (x) {Tập base\\10K đến 1M vector};
+\node[stage,right=0.6cm of x,fill=bklight!15,draw=bklight] (k) {\textbf{Top-10}\\khoảng cách L2};
 \draw[flow] (q)--(x);\draw[flow] (x)--(k);
 \end{tikzpicture}
 \vfill
-{\small Đinh Trương Tuệ Linh — 2570441\\Đinh Thị Thu Thủy — 2570508\par}
-\input{notes/slide-01.tex}
+{\small\bfseries Đinh Trương Tuệ Linh {\mdseries\color{muted}— 2570441}\qquad
+Đinh Thị Thu Thủy {\mdseries\color{muted}— 2570508}\par}
+\vspace{0.05cm}
+{\scriptsize\color{muted}Thành phố Hồ Chí Minh, tháng 12 năm 2026\par}
+\slidenotes{01}
 \end{frame}
 
 % 02 / 00:35–01:20
 \source{Final report, Mục 1.1, 1.3; Datar và cộng sự (2004); Malkov và Yashunin; Faiss; ANN-Benchmarks}
 \begin{frame}{Nhóm tái lập những gì?}
+\vspace{0.1cm}
 \begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
+\column{0.48\textwidth}
 \begin{block}{Phương pháp và dữ liệu kế thừa}
-\begin{itemize}
-\item LSH p-stable của Datar và cộng sự.
-\item HNSW của Malkov và Yashunin.
-\item HNSW/IVF trong thư viện Faiss.
-\item SIFT1M từ ANN-Benchmarks.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item LSH p-stable của \hl{Datar} và cộng sự.
+\item HNSW của \hl{Malkov và Yashunin}.
+\item HNSW/IVF trong thư viện \hl{Faiss}.
+\item SIFT1M từ \hl{ANN-Benchmarks}.
 \end{itemize}
 \end{block}
-\column{0.49\textwidth}
+\column{0.48\textwidth}
 \begin{block}{Phần nhóm thực hiện}
-\begin{itemize}
-\item Cài đặt Exact và LSH.
+\begin{itemize}\setlength{\itemsep}{3pt}
+\item Cài đặt \hl{Exact} và \hl{LSH}.
 \item Đưa các adapter về cùng giao diện.
 \item Tạo subset và ground truth riêng.
 \item Tuning, đo lặp và đối chiếu kết quả.
 \end{itemize}
 \end{block}
 \end{columns}
+\vspace{0.2cm}
 \takeaway{Nhóm khảo sát các phương pháp trong điều kiện môn học}
-\small Thiết lập khác công bố gốc, chưa xác nhận khớp nguyên vẹn các số đo gốc.
-\input{notes/slide-02.tex}
+\begin{notebox}Thiết lập khác công bố gốc, chưa xác nhận khớp nguyên vẹn các số đo gốc.\end{notebox}
+\slidenotes{02}
 \end{frame}
 
 % 03 / 01:20–02:15
@@ -64,257 +84,309 @@
 \context{1.000.000 base vector, 128 chiều, L2, top-10}
 \begin{center}
 \begin{tikzpicture}
-\node[step,text width=2cm] (a) {10K};
-\node[step,text width=2cm,right=0.55cm of a] (b) {100K};
-\node[step,text width=2cm,right=0.55cm of b] (c) {500K};
-\node[step,text width=2cm,right=0.55cm of c] (d) {1M};
+\node[stage,text width=2.1cm] (a) {\textbf{10K}};
+\node[stage,text width=2.1cm,right=0.6cm of a] (b) {\textbf{100K}};
+\node[stage,text width=2.1cm,right=0.6cm of b] (c) {\textbf{500K}};
+\node[stage,text width=2.1cm,right=0.6cm of c,fill=bklight!15,draw=bklight] (d) {\textbf{1M}};
 \draw[flow] (a)--(b);\draw[flow] (b)--(c);\draw[flow] (c)--(d);
+\node[below=0.12cm of b.south east,font=\footnotesize,text=muted,anchor=north]
+  {Các tập ID lồng nhau, giữ ánh xạ về original ID};
 \end{tikzpicture}
 \end{center}
-Các tập ID lồng nhau, giữ ánh xạ về original ID.
-\medskip
+\vspace{0.05cm}
 \begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
+\column{0.48\textwidth}
 \begin{block}{10.000 query}
-1.000 tuning / 9.000 evaluation\\
+\textbf{1.000} tuning / \textbf{9.000} evaluation\\
 Hai split không giao nhau.
 \end{block}
-\column{0.49\textwidth}
+\column{0.48\textwidth}
 \begin{block}{Ground truth riêng}
 Nhóm tính exact top-10 cho toàn bộ query trên \textbf{từng subset}.
 \end{block}
 \end{columns}
 \takeaway{Benchmark dùng cùng mẫu 256 query evaluation}
-\input{notes/slide-03.tex}
+\slidenotes{03}
 \end{frame}
 
 % 04 / 02:15–03:15
 \source{Final report, Mục 1.3, 2.1, 8.1}
 \begin{frame}{Bốn cách tìm top-10}
-\begin{tabularx}{\textwidth}{lYY}\toprule
-Phương pháp & Cơ chế & Triển khai của nhóm\\\midrule
-\textcolor{cExact}{\textbf{Exact}} & Vét cạn L2 & NumPy float64, batch/chunk\\
-\textcolor{cLSH}{\textbf{LSH}} & Hợp các hash bucket & p-stable, single-probe\\
-\textcolor{cHNSW}{\textbf{HNSW}} & Đồ thị phân cấp & Faiss IndexHNSWFlat\\
-\textcolor{cIVF}{\textbf{IVF}} & Dò một số inverted lists & Faiss IndexIVFFlat\\\bottomrule
+\begin{tabularx}{\textwidth}{>{\bfseries}lYY}\toprule
+\headrow \textbf{Phương pháp} & \textbf{Cơ chế} & \textbf{Triển khai của nhóm}\\\midrule
+\textcolor{cExact}{Exact} & Vét cạn L2 & NumPy float64, batch/chunk\\
+\textcolor{cLSH}{LSH} & Hợp các hash bucket & p-stable, single-probe\\
+\textcolor{cHNSW}{HNSW} & Đồ thị phân cấp & Faiss \code{IndexHNSWFlat}\\
+\textcolor{cIVF}{IVF} & Dò một số inverted lists & Faiss \code{IndexIVFFlat}\\\bottomrule
 \end{tabularx}
-\medskip
-\begin{itemize}
-\item ANN rerank bằng float64.
-\item LSH không có exact fallback.
-\item IVF-Flat lưu vector đầy đủ, chưa dùng PQ.
-\end{itemize}
-\input{notes/slide-04.tex}
+\vspace{0.15cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}\statcard{bkdark}{float64}{ANN rerank}{}
+\column{0.31\textwidth}\statcard{cLSH}{Không}{exact fallback cho LSH}{}
+\column{0.31\textwidth}\statcard{cIVF}{Flat}{IVF lưu vector đầy đủ}{chưa dùng PQ}
+\end{columns}
+\slidenotes{04}
 \end{frame}
 
 % 05 / 03:15–04:20
 \source{Final report, Mục 2; cấu hình benchmark M3}
 \begin{frame}{Chọn tham số trước, đánh giá sau}
-\begin{enumerate}
-\item \textbf{Tuning:} chọn cấu hình đạt recall 0,90 / 0,95.
-\item \textbf{Khóa lựa chọn:} đủ cả bốn mức N trước evaluation.
-\item \textbf{Evaluation:} 256 query, warm-up 16, batch size 128, 3 lượt đo.
-\item \textbf{Hậu kiểm:} ID, khoảng cách, recall và checksum.
-\end{enumerate}
-\medskip
-\begin{tabularx}{\textwidth}{lY}\toprule
+\vspace{0.05cm}
+\begin{center}
+\begin{tikzpicture}[node distance=0.32cm]
+\node[stage,text width=2.95cm] (t) {\textbf{1. Tuning}\\[2pt]\footnotesize chọn cấu hình đạt recall 0,90 / 0,95};
+\node[stage,text width=2.95cm,right=of t] (l) {\textbf{2. Khóa lựa chọn}\\[2pt]\footnotesize đủ cả bốn mức N trước evaluation};
+\node[stage,text width=2.95cm,right=of l,fill=bklight!15,draw=bklight] (e) {\textbf{3. Evaluation}\\[2pt]\footnotesize 256 query, warm-up 16, batch 128, 3 lượt đo};
+\node[stage,text width=2.95cm,right=of e] (a) {\textbf{4. Hậu kiểm}\\[2pt]\footnotesize ID, khoảng cách, recall và checksum};
+\draw[flow] (t)--(l);\draw[flow] (l)--(e);\draw[flow] (e)--(a);
+\end{tikzpicture}
+\end{center}
+\vspace{0.3cm}
+\begin{tabularx}{\textwidth}{>{\bfseries\color{bkdark}}lY}\toprule
 Thời gian query & Candidate generation, search, rerank và overhead API\\
 Tài nguyên & Một luồng; build một lần/worker; RSS mỗi 20 ms\\
 Single-query & 16 query $\times$ 3 lượt, đo riêng với batch\\\bottomrule
 \end{tabularx}
-\input{notes/slide-05.tex}
+\slidenotes{05}
 \end{frame}
 
 % 06 / 04:20–05:35
 \source{Final report, Mục 3 và phụ lục; reference, lựa chọn target 0,95}
 \begin{frame}{Ở 1M: tốc độ phải đi cùng recall}
 \context{Reference, 256 query evaluation, median thời gian 3 lượt batch}
-\begin{center}
-\begin{tabular}{lrrr}\toprule
-Phương pháp & Recall@10 & QPS & $\times$ Exact NumPy\\\midrule
-Exact & 1,00000 & 22,12 & 1,00\\
-LSH & 0,96016 & 2,25 & 0,10\\
-\textcolor{cHNSW}{\textbf{HNSW}} & 0,96328 & 2.815,97 & 127,33\\
-IVF & 0,99453 & 227,38 & 10,28\\\bottomrule
-\end{tabular}
-\end{center}
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}
+{\smalltable\begin{tabular}{lrrr}\toprule
+\headrow \textbf{Phương pháp} & \textbf{Recall@10} & \textbf{QPS} & \textbf{$\times$ Exact}\\\midrule
+\textcolor{cExact}{\textbf{Exact}} & 1,00000 & 22,12 & 1,00\\
+\textcolor{cLSH}{\textbf{LSH}} & 0,96016 & 2,25 & 0,10\\
+\rowcolor{cHNSW!10}\textcolor{cHNSW}{\textbf{HNSW}} & 0,96328 & \textbf{2.815,97} & \textbf{127,33}\\
+\textcolor{cIVF}{\textbf{IVF}} & 0,99453 & 227,38 & 10,28\\\bottomrule
+\end{tabular}}
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{axis}[xmode=log,slidebar,xmin=0.03,xmax=3000,
+  symbolic y coords={Exact,LSH,HNSW,IVF},ytick={Exact,LSH,HNSW,IVF},bar shift=0pt,
+  xlabel={Speedup so với Exact NumPy (log)}]
+\addplot[fill=cExact,draw=none] coordinates {(1,Exact)[1,00$\times$]};
+\addplot[fill=cLSH,draw=none] coordinates {(0.10,LSH)[0,10$\times$]};
+\addplot[fill=cHNSW,draw=none] coordinates {(127.33,HNSW)[127,33$\times$]};
+\addplot[fill=cIVF,draw=none] coordinates {(10.28,IVF)[10,28$\times$]};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
 \takeaway{HNSW có throughput cao nhất trong các cấu hình này}
-\small Ngưỡng recall tối thiểu 0,95; recall thực tế khác nhau.\\
-Baseline ở đây là \textbf{Exact NumPy float64}.
-\input{notes/slide-06.tex}
+\begin{notebox}Ngưỡng recall tối thiểu 0,95; recall thực tế khác nhau.
+Baseline ở đây là \textbf{Exact NumPy float64}.\end{notebox}
+\slidenotes{06}
 \end{frame}
 
 % 07 / 05:35–06:35
 \source{Final report, Mục 4, 7.1–7.2; reference evaluation và grid tuning}
 \begin{frame}{Quy mô và recall ảnh hưởng thế nào đến tốc độ?}
 \begin{columns}[T,onlytextwidth]
-\column{0.59\textwidth}
-{\small\textbf{Evaluation, target 0,95}}\par
+\column{0.62\textwidth}
+{\small\bfseries\color{bkdark}Evaluation, target 0,95}\par
 \begin{tikzpicture}
-\begin{axis}[width=\linewidth,height=4.3cm,ymode=log,ylabel={QPS (log)},xtick={1,2,3,4},xticklabels={10K,100K,500K,1M},xlabel={Số base vector},grid=major,tick label style={font=\scriptsize},label style={font=\small},legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,legend columns=2,draw=none}]
+\begin{axis}[width=\linewidth,height=5.6cm,ymode=log,ylabel={QPS (log)},
+  xtick={1,2,3,4},xticklabels={10K,100K,500K,1M},xlabel={Số base vector},
+  grid=major,grid style={gray!25},tick label style={font=\scriptsize},label style={font=\small},
+  legend style={font=\scriptsize,at={(0.5,1.02)},anchor=south,legend columns=4,draw=none,fill=none},
+  every axis plot/.append style={thick,mark size=2.2pt}]
 \addplot[cExact,mark=square*] coordinates {(1,1273.37)(2,301.11)(3,40.17)(4,22.12)};\addlegendentry{Exact}
 \addplot[cLSH,mark=triangle*] coordinates {(1,103.62)(2,13.16)(3,6.14)(4,2.25)};\addlegendentry{LSH}
 \addplot[cHNSW,mark=*] coordinates {(1,1102.71)(2,1438.20)(3,3047.66)(4,2815.97)};\addlegendentry{HNSW}
 \addplot[cIVF,mark=diamond*] coordinates {(1,885.57)(2,1542.99)(3,311.56)(4,227.38)};\addlegendentry{IVF}
 \end{axis}
 \end{tikzpicture}
-\column{0.37\textwidth}
+\column{0.35\textwidth}
 \begin{block}{HNSW tuning, 1M}
 \small
-$efSearch$: 16 $\rightarrow$ 256\\[4pt]
-Recall: 0,805 $\rightarrow$ 0,997\\[4pt]
-QPS: khoảng 4.429 $\rightarrow$ 709
+$efSearch$: \textbf{16 $\rightarrow$ 256}\\[4pt]
+Recall: \textbf{0,805 $\rightarrow$ 0,997}\\[4pt]
+QPS: khoảng \textbf{4.429 $\rightarrow$ 709}
 \end{block}
-\small Tuning đo một lượt. Nhóm giữ nguyên lựa chọn evaluation.\par\medskip
-Bốn mức N chỉ mô tả xu hướng, chưa xác định độ phức tạp.
+\vspace{0.15cm}
+\begin{notebox}Tuning đo một lượt. Nhóm giữ nguyên lựa chọn evaluation.\\[3pt]
+Bốn mức N chỉ mô tả xu hướng, chưa xác định độ phức tạp.\end{notebox}
 \end{columns}
-\input{notes/slide-07.tex}
+\slidenotes{07}
 \end{frame}
 
 % 08 / 06:35–07:40
 \source{Final report, Mục 5, 7.5; reference 1M, target 0,95}
 \begin{frame}{Tăng tốc phải trả chi phí gì?}
-\context{Build đo một lần; RSS toàn process; bundle gồm state của adapter}
-\begin{center}
-\begin{tabular}{lrrr}\toprule
-Phương pháp & Build (s) & RSS (MiB) & Bundle (MiB)\\\midrule
-Exact & 2,05 & 1.653,7 & 991,8\\
-LSH & 111,92 & 1.426,2 & 651,3\\
-HNSW & 360,51 & 1.743,9 & 1.121,8\\
-IVF & 24,01 & 1.732,0 & 992,3\\\bottomrule
-\end{tabular}
-\end{center}
+\context{Build đo một lần; RSS toàn process; bundle gồm state của adapter (MiB)}
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}
+{\smalltable\begin{tabular}{lrrr}\toprule
+\headrow \textbf{Phương pháp} & \textbf{Build (s)} & \textbf{RSS} & \textbf{Bundle}\\\midrule
+\textcolor{cExact}{\textbf{Exact}} & 2,05 & 1.653,7 & 991,8\\
+\textcolor{cLSH}{\textbf{LSH}} & 111,92 & 1.426,2 & 651,3\\
+\rowcolor{cHNSW!10}\textcolor{cHNSW}{\textbf{HNSW}} & \textbf{360,51} & 1.743,9 & 1.121,8\\
+\textcolor{cIVF}{\textbf{IVF}} & 24,01 & 1.732,0 & 992,3\\\bottomrule
+\end{tabular}}
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{axis}[xmode=log,slidebar,xmin=1,xmax=8000,
+  symbolic y coords={Exact,LSH,HNSW,IVF},ytick={Exact,LSH,HNSW,IVF},bar shift=0pt,xlabel={Thời gian build 1M (giây, log)}]
+\addplot[fill=cExact,draw=none] coordinates {(2.05,Exact)[2,05 s]};
+\addplot[fill=cLSH,draw=none] coordinates {(111.92,LSH)[111,92 s]};
+\addplot[fill=cHNSW,draw=none] coordinates {(360.51,HNSW)[360,51 s]};
+\addplot[fill=cIVF,draw=none] coordinates {(24.01,IVF)[24,01 s]};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
 \takeaway{HNSW build lâu hơn, IVF build nhanh hơn trong run này}
-\small HNSW: khoảng 1.176 byte/vector theo bundle 1M.\\
-Ngoại suy 100M: khoảng 110 GiB, \textbf{ước tính tuyến tính, chưa đo}.\\
-Bundle chưa bao gồm toàn bộ RAM cần để vận hành.
-\input{notes/slide-08.tex}
+\begin{notebox}HNSW: khoảng 1.176 byte/vector theo bundle 1M; ngoại suy 100M khoảng 110 GiB ---
+\textbf{ước tính tuyến tính, chưa đo}, chưa gồm toàn bộ RAM cần để vận hành.\end{notebox}
+\slidenotes{08}
 \end{frame}
 
 % 09 / 07:40–08:40
 \source{Final report, Mục 3, 5, 6.2, 7.6; LSH pilot và reference evaluation}
 \begin{frame}{LSH: recall tăng, tốc độ vẫn thấp}
+\vspace{0.1cm}
 \begin{columns}[T,onlytextwidth]
-\column{0.47\textwidth}
+\column{0.48\textwidth}
 \begin{block}{Pilot 10K, 1.000 tuning query}
-\small $(L,K,w)$: $(24,4,250)$ $\rightarrow$ $(32,4,500)$\par\medskip
-{\Large\color{cLSH}0,3267 $\rightarrow$ 0,9626}\par
-Recall@10\medskip
-
-Mọi cấu hình đạt recall $\geq 0,95$ phải rerank ít nhất khoảng \textbf{35\% base}.
+\centering\small $(L,K,w)$: $(24,4,250)$ $\rightarrow$ $(32,4,500)$\par\smallskip
+{\fontsize{22}{26}\selectfont\bfseries\color{cLSH}0,3267 $\rightarrow$ 0,9626\par}
+{\small Recall@10\par}\medskip
+\raggedright\small Mọi cấu hình đạt recall $\geq 0,95$ phải rerank ít nhất khoảng \textbf{35\% base}.
 \end{block}
-\column{0.47\textwidth}
+\column{0.48\textwidth}
 \begin{block}{Evaluation 1M, reference}
-\small $(L,K,w)=(32,5,500)$\par\medskip
-{\Large\color{cLSH}2,25 QPS}\par
-Recall@10 = 0,96016\medskip
-
-Khoảng 208.241 candidate/query, tương đương \textbf{20,8\% base}.
+\centering\small $(L,K,w)=(32,5,500)$\par\smallskip
+{\fontsize{22}{26}\selectfont\bfseries\color{cLSH}2,25 QPS\par}
+{\small Recall@10 = 0,96016\par}\medskip
+\raggedright\small Khoảng 208.241 candidate/query, tương đương \textbf{20,8\% base}.
 \end{block}
 \end{columns}
+\vspace{0.1cm}
 \takeaway{Candidate lớn làm giảm lợi ích của việc thu hẹp tìm kiếm}
-\small Kết luận gắn với LSH single-probe của nhóm; chưa profiling riêng hash/dict/set/rerank.
-\input{notes/slide-09.tex}
+\begin{notebox}Kết luận gắn với LSH single-probe của nhóm; chưa profiling riêng hash/dict/set/rerank.\end{notebox}
+\slidenotes{09}
 \end{frame}
 
 % 10 / 08:40–10:05
 \source{Final report, Mục 7 mở đầu và 7.3; supp-01, HNSW 1M}
 \begin{frame}{Latency đang đo thuật toán hay wrapper?}
-\context{Run bổ sung supp-01, máy khác reference; cấu hình và query giữ nguyên}
+\context{HNSW 1M, p50 single-query \textbullet{} run bổ sung supp-01, cùng cấu hình và query}
 \begin{columns}[T,onlytextwidth]
-\column{0.49\textwidth}
-\begin{tabular}{lr}\toprule
-Chế độ & p50 (ms)\\\midrule
-Wrapper & 5,94\\
-Clean & 0,33\\
-Faiss core & 0,20\\\bottomrule
-\end{tabular}
-\medskip
-\small HNSW/IVF 10K: phần thời gian \textbf{batch} ngoài Faiss khoảng 65\% / 71\%.
-\column{0.47\textwidth}
-\begin{description}
-\item[Wrapper] Gọi adapter như M3.
-\item[Clean] Đặt thread limit một lần ngoài timer; vẫn có adapter/rerank.
-\item[Core] Chỉ lời gọi Faiss search.
-\end{description}
+\column{0.31\textwidth}\statcard{cLSH}{5,94 ms}{Wrapper}{Gọi adapter như M3}
+\column{0.31\textwidth}\statcard{bklight}{0,33 ms}{Clean}{Thread limit đặt một lần ngoài timer}
+\column{0.31\textwidth}\statcard{cIVF}{0,20 ms}{Faiss core}{Chỉ lời gọi Faiss search}
 \end{columns}
 \takeaway{Overhead wrapper ảnh hưởng lớn đến single-query latency}
-\small Các số p50 thuộc cùng run. Tỷ lệ batch không phân rã trực tiếp p50.
-\input{notes/slide-10.tex}
+\begin{notebox}supp-01 chạy trên máy khác reference. Clean vẫn gồm adapter và rerank. HNSW/IVF 10K: phần thời gian \textbf{batch} ngoài Faiss
+khoảng 65\% / 71\%; tỷ lệ batch không phân rã trực tiếp p50.\end{notebox}
+\slidenotes{10}
 \end{frame}
 
 % 11 / 10:05–11:30
 \source{Final report, Mục 7.4; supp-01, clean, target 0,95}
 \begin{frame}{Đổi baseline, mức tăng tốc còn bao nhiêu?}
-\context{supp-01, 1M, chế độ clean; tỷ lệ chỉ so sánh trong cùng run}
-\begin{center}
-\begin{tabular}{lrrr}\toprule
-Phương pháp & Recall@10 & QPS & $\times$ Faiss Flat\\\midrule
-Exact NumPy & 1,00000 & 51,21 & 0,26\\
-Faiss Flat & 1,00000 & 195,73 & 1,00\\
-HNSW & 0,96328 & 3.926,24 & 20,06\\
-IVF-Flat & 0,99453 & 317,48 & 1,62\\\bottomrule
-\end{tabular}
-\end{center}
-\small Faiss Flat: float32, một luồng, rerank float64 32 candidate.
+\context{supp-01, 1M, chế độ clean; Faiss Flat: float32, một luồng, rerank float64 32 candidate}
+\begin{columns}[c,onlytextwidth]
+\column{0.56\textwidth}
+{\smalltable\begin{tabular}{lrrr}\toprule
+\headrow \textbf{Phương pháp} & \textbf{Recall@10} & \textbf{QPS} & \textbf{$\times$ Flat}\\\midrule
+\textcolor{cExact}{\textbf{Exact NumPy}} & 1,00000 & 51,21 & 0,26\\
+\textcolor{cFlat}{\textbf{Faiss Flat}} & 1,00000 & 195,73 & 1,00\\
+\rowcolor{cHNSW!10}\textcolor{cHNSW}{\textbf{HNSW}} & 0,96328 & \textbf{3.926,24} & \textbf{20,06}\\
+\textcolor{cIVF}{\textbf{IVF-Flat}} & 0,99453 & 317,48 & 1,62\\\bottomrule
+\end{tabular}}
+\column{0.42\textwidth}
+\begin{tikzpicture}
+\begin{axis}[xmode=log,slidebar,xmin=0.1,xmax=300,
+  symbolic y coords={NumPy,Flat,HNSW,IVF},ytick={NumPy,Flat,HNSW,IVF},bar shift=0pt,
+  xlabel={Speedup so với Faiss Flat (log)}]
+\addplot[fill=cExact,draw=none] coordinates {(0.26,NumPy)[0,26$\times$]};
+\addplot[fill=cFlat,draw=none] coordinates {(1,Flat)[1,00$\times$]};
+\addplot[fill=cHNSW,draw=none] coordinates {(20.06,HNSW)[20,06$\times$]};
+\addplot[fill=cIVF,draw=none] coordinates {(1.62,IVF)[1,62$\times$]};
+\end{axis}
+\end{tikzpicture}
+\end{columns}
 \takeaway{HNSW vẫn nhanh hơn vét cạn Faiss trong thiết lập này}
-\small 127,33$\times$: reference / NumPy.\quad 20,06$\times$: supp-01 / Faiss Flat.\\
-Hai run khác máy và chế độ đo, không phải ablation chỉ thay baseline.
-\input{notes/slide-11.tex}
+\begin{notebox}Tỷ lệ chỉ so sánh trong cùng run. 127,33$\times$: reference / NumPy; 20,06$\times$: supp-01 / Faiss Flat
+--- hai run khác máy và chế độ đo, không phải ablation chỉ thay baseline.\end{notebox}
+\slidenotes{11}
 \end{frame}
 
 % 12 / 11:30–12:30
 \source{Final report, Mục 8.2; công cụ demo kết quả reference của nhóm}
 \begin{frame}{Demo kết quả đã lưu và hậu kiểm}
 \context{Replay reference 1M, không đo hiệu năng live}
-\begin{enumerate}
+\begin{enumerate}\setlength{\itemsep}{5pt}
 \item Cùng original query ID và top-10 từng phương pháp.
 \item Kiểm tra checksum, alignment và tính lại recall.
 \item Recorded QPS là số của run reference đã lưu.
 \end{enumerate}
 \medskip
-{\small Chạy từ repo bằng Python trong môi trường đã cài:}\par
-\medskip
-\code{python -m experiments.demo_results --size 1000000}
+{\small Chạy từ repo bằng Python trong môi trường đã cài:\par}
+\smallskip
+\begin{codebox}{\color{bklight!70}\$} python -m experiments.demo\_results --size 1000000\end{codebox}
 \takeaway{Nhóm giữ raw predictions và metadata để truy nguyên}
-\small Hậu kiểm đầy đủ khoảng cách với base/ground truth là bước riêng.
-\input{notes/slide-12.tex}
+\begin{notebox}Hậu kiểm đầy đủ khoảng cách với base/ground truth là bước riêng.\end{notebox}
+\slidenotes{12}
 \end{frame}
 
 % 13 / 12:30–13:20
 \source{Final report, Mục 3, 7.6, 8.1; target comparisons HNSW 500K/0,90}
 \begin{frame}{Kết quả này có giới hạn gì?}
-\begin{itemize}
+\vspace{0.1cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.57\textwidth}
+\begin{itemize}\setlength{\itemsep}{6pt}
 \item Một dataset, 128 chiều, workload tĩnh. Mỗi run chạy một máy CPU.
 \item Mẫu evaluation 256/9.000 query. Tuning timing một lượt, build một lần.
 \item Đã đối chiếu wrapper/clean/core và Faiss Flat. Chưa khảo sát nhiều seed,
       tải đồng thời hoặc profiling riêng LSH.
 \end{itemize}
-\medskip
-\begin{block}{HNSW 500K, ngưỡng 0,90}
-Evaluation = \textbf{0,89961}: nhóm ghi \textbf{không đạt} và giữ lựa chọn đã khóa.
-\end{block}
-\small CV của ba lượt batch không phải khoảng tin cậy qua nhiều seed.\\
-Evaluation 10K từng được quan sát trong smoke M2.
-\input{notes/slide-13.tex}
+\column{0.39\textwidth}
+\begin{tcolorbox}[enhanced,colback=cLSH!7,colframe=cLSH,boxrule=0pt,toprule=3pt,arc=3pt,
+  title={HNSW 500K, ngưỡng 0,90},coltitle=cLSH,colbacktitle=cLSH!7,fonttitle=\bfseries\small,halign=center]
+{\fontsize{22}{26}\selectfont\bfseries\color{cLSH}0,89961\par}\smallskip
+{\small Evaluation: nhóm ghi \textbf{không đạt} và giữ lựa chọn đã khóa.\par}
+\end{tcolorbox}
+\end{columns}
+\vfill
+\begin{notebox}CV của ba lượt batch không phải khoảng tin cậy qua nhiều seed.
+Evaluation 10K từng được quan sát trong smoke M2.\end{notebox}
+\slidenotes{13}
 \end{frame}
 
 % 14 / 13:20–14:00
 \source{Final report, Mục 6, 7.3–7.6 và 8.3}
 \begin{frame}{Điều nhóm rút ra từ bài tái lập}
-\begin{block}{Chọn phương pháp cùng với workload}
+\vspace{0.05cm}
+\begin{columns}[T,onlytextwidth]
+\column{0.31\textwidth}
+\begin{lessonbox}{\textcolor{bklight}{1}\enspace Chọn theo workload}
 Exact là mốc kiểm tra và vẫn cạnh tranh ở tập nhỏ. HNSW có throughput cao ở
 tập lớn; IVF build nhanh hơn trong các cấu hình nhóm đã đo.
-\end{block}
-\begin{block}{Baseline và timer thay đổi cách diễn giải}
-HNSW 1M vẫn nhanh hơn khoảng 20 lần so với Faiss Flat trong supp-01.
+\end{lessonbox}
+\column{0.31\textwidth}
+\begin{lessonbox}{\textcolor{bklight}{2}\enspace Baseline và timer}
+HNSW 1M vẫn nhanh hơn khoảng \textbf{20 lần} so với Faiss Flat trong supp-01.
 Single-query latency của wrapper chịu overhead đáng kể.
-\end{block}
-\begin{block}{Recall cao chưa đủ}
+\end{lessonbox}
+\column{0.31\textwidth}
+\begin{lessonbox}{\textcolor{bklight}{3}\enspace Recall cao chưa đủ}
 LSH đạt ngưỡng recall nhưng candidate lớn và throughput thấp trong cách cài đặt này.
-\end{block}
-\medskip
-{\color{accent}\bfseries Nhóm xin cảm ơn thầy và các bạn}\par
-\input{notes/slide-14.tex}
+\end{lessonbox}
+\end{columns}
+\vfill
+\begin{center}
+\begin{tcolorbox}[enhanced,width=0.62\textwidth,colback=bkdark,colframe=bkdark,arc=4pt,halign=center,
+  top=7pt,bottom=7pt]
+{\color{white}\large\bfseries Nhóm xin cảm ơn thầy và các bạn}\par
+{\color{white!80!bklight}\small Hỏi \& đáp}
+\end{tcolorbox}
+\end{center}
+\vfill
+\slidenotes{14}
 \end{frame}
 \end{document}

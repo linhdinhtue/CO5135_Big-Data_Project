@@ -1,7 +1,9 @@
 # Outline slide và kịch bản mini-project — kịch bản đã duyệt
 
-Ngày soạn: 02/12/2026 · **Cập nhật: 10/12/2026.** Kịch bản đã được duyệt. Nhóm đã triển khai [nguồn Beamer 14 slide](slides/main.tex),
-chưa biên dịch hoặc kiểm tra bố cục PDF. Phân vai vẫn là dự kiến.
+Ngày soạn: 02/12/2026 · **Cập nhật: 10/12/2026.** Kịch bản đã được duyệt. Nhóm đã triển khai [nguồn Beamer 14 slide](slides/main.tex)
+và đã biên dịch, kiểm tra bố cục PDF ([slides/main.pdf](slides/main.pdf)): theme màu HCMUT, logo, bảng kèm
+biểu đồ cột cho slide 6, 8, 11 và thẻ số liệu cho slide 4, 10. Speaker notes là tùy chọn (`slides/notes/slide-XX.tex`,
+không có thì bỏ qua). Phân vai vẫn là dự kiến.
 
 Nguồn nội dung: [final report LaTeX hiện tại](latex/main.tex),
 [metrics reference](../../outputs/benchmark_m3/reference/metrics.csv),

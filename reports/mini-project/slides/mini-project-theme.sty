@@ -1,35 +1,112 @@
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{mini-project-theme}[2026/12/10 CO5135 Beamer]
+\ProvidesPackage{mini-project-theme}[2026/12/10 CO5135 Beamer, HCMUT colors]
 \RequirePackage{fontspec}
 \setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf,ItalicFont=texgyreheros-italic.otf,BoldItalicFont=texgyreheros-bolditalic.otf]
-\RequirePackage{booktabs,array,tabularx,tikz,pgfplots,pgfpages}
-\usetikzlibrary{positioning,arrows.meta}
+\setmonofont{texgyrecursor-regular.otf}[BoldFont=texgyrecursor-bold.otf]
+\RequirePackage{booktabs,array,tabularx,colortbl,tikz,pgfplots}
+\RequirePackage[most]{tcolorbox}
+\usetikzlibrary{positioning,arrows.meta,calc}
 \pgfplotsset{compat=1.18}
-\definecolor{ink}{HTML}{182C43}
-\definecolor{accent}{HTML}{1F5FBF}
-\definecolor{muted}{HTML}{526477}
-\definecolor{cExact}{HTML}{222222}
-\definecolor{cLSH}{HTML}{B85F00}
+\graphicspath{{images/}{../latex/images/}}
+
+% Palette: HCMUT blues (same as the final report) + fixed method colors.
+\definecolor{bkdark}{HTML}{032B91}
+\definecolor{bklight}{HTML}{1488DB}
+\definecolor{ink}{HTML}{1B2635}
+\definecolor{muted}{HTML}{5F6B7A}
+\definecolor{paper}{HTML}{F4F7FB}
+\definecolor{cExact}{HTML}{3A3A3A}
+\definecolor{cLSH}{HTML}{C76A00}
 \definecolor{cHNSW}{HTML}{1F5FBF}
 \definecolor{cIVF}{HTML}{00897B}
+\definecolor{cFlat}{HTML}{7B5EA7}
+
 \setbeamercolor{normal text}{fg=ink,bg=white}
-\setbeamercolor{structure}{fg=accent}
-\setbeamercolor{frametitle}{fg=ink}
-\setbeamercolor{block title}{fg=accent,bg=white}
-\setbeamercolor{block body}{fg=ink,bg=white}
+\setbeamercolor{structure}{fg=bkdark}
+\setbeamercolor{alerted text}{fg=bklight}
+\setbeamercolor{frametitle}{fg=bkdark,bg=white}
+\setbeamercolor{footline}{fg=muted,bg=paper}
+\setbeamercolor{block title}{fg=white,bg=bkdark}
+\setbeamercolor{block body}{fg=ink,bg=paper}
+\setbeamercolor{description item}{fg=bkdark}
 \setbeamerfont{frametitle}{size=\Large,series=\bfseries}
-\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
-\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamerfont{block title}{size=\small,series=\bfseries}
+\setbeamerfont{description item}{series=\bfseries}
+\setbeamersize{text margin left=0.8cm,text margin right=0.8cm}
 \setbeamertemplate{navigation symbols}{}
-\setbeamertemplate{itemize item}{\small\textbullet}
-\setbeamertemplate{footline}{\hspace{0.65cm}\parbox[b]{0.83\paperwidth}{\fontsize{6.5}{8}\selectfont\color{muted}\slidesource}\hfill{\scriptsize\insertframenumber/14}\hspace{0.5cm}\vspace{0.2cm}}
+\setbeamertemplate{blocks}[rounded][shadow=false]
+\setbeamertemplate{itemize item}{\color{bklight}\small$\blacktriangleright$}
+\setbeamertemplate{itemize subitem}{\color{bklight}\scriptsize\textbullet}
+\setbeamertemplate{enumerate item}{%
+  \tikz[baseline=(n.base)]\node[circle,fill=bkdark,text=white,inner sep=1.4pt,font=\scriptsize\bfseries](n){\insertenumlabel};}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=1.3cm,dp=0pt]{frametitle}%
+    \begin{tikzpicture}[remember picture,overlay]
+      \fill[bkdark] ([yshift=-1.3cm]current page.north west) rectangle ++(0.28cm,1.3cm);
+      \fill[bklight] ([xshift=0.28cm,yshift=-1.3cm]current page.north west) rectangle ++(0.07cm,1.3cm);
+      \draw[bklight,line width=1.2pt] ([yshift=-1.3cm]current page.north west) -- ([yshift=-1.3cm]current page.north east);
+      \node[anchor=east,inner sep=0pt] at ([xshift=-0.45cm,yshift=-0.65cm]current page.north east)
+        {\includegraphics[height=0.85cm]{hcmut-logo.png}};
+    \end{tikzpicture}%
+    \vbox to 1.3cm{\vfil\hbox{\hspace{0.8cm}\parbox{0.8\paperwidth}{\usebeamerfont{frametitle}\insertframetitle}}\vfil}%
+  \end{beamercolorbox}%
+  \vspace{0.05cm}%
+}
+
+\setbeamertemplate{footline}{%
+  \begin{beamercolorbox}[wd=\paperwidth,ht=0.5cm,dp=0.18cm]{footline}%
+    \hspace{0.8cm}\parbox[b]{0.74\paperwidth}{\fontsize{6.5}{8}\selectfont\slidesource}%
+    \hfill{\fontsize{7}{8}\selectfont CO5135 · Mini-project\quad
+      \color{bkdark}\textbf{\insertframenumber}\,/\,\inserttotalframenumber}\hspace{0.6cm}%
+  \end{beamercolorbox}%
+}
+
 \newcommand{\slidesource}{}
 \newcommand{\source}[1]{\gdef\slidesource{Nguồn: #1}}
-\newcommand{\context}[1]{{\small\color{muted}#1\par}\medskip}
-\newcommand{\takeaway}[1]{\medskip{\color{accent}\bfseries #1\par}}
+\newcommand{\context}[1]{{\small\color{muted}\itshape #1\par}\smallskip}
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\slidenotes}[1]{\InputIfFileExists{notes/slide-#1.tex}{}{}}
+\newcommand{\hl}[1]{{\color{bkdark}\bfseries #1}}
+
+\newtcolorbox{takeawaybox}{enhanced,colback=bklight!10,colframe=bklight,boxrule=0pt,
+  leftrule=3.5pt,arc=2pt,left=7pt,right=7pt,top=4pt,bottom=4pt,fontupper=\bfseries\color{bkdark}}
+\newcommand{\takeaway}[1]{\par\smallskip\begin{takeawaybox}#1\end{takeawaybox}}
+
+\newtcolorbox{notebox}{enhanced,colback=paper,colframe=paper,boxrule=0pt,arc=2pt,
+  left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\footnotesize\color{muted}}
+
+% \statcard{color}{value}{label}{description}
+\newcommand{\statcard}[4]{%
+  \begin{tcolorbox}[enhanced,colback=#1!7,colframe=#1,boxrule=0pt,toprule=3pt,arc=3pt,
+    halign=center,left=4pt,right=4pt,top=5pt,bottom=5pt]
+    {\color{#1}\fontsize{21}{24}\selectfont\bfseries #2\par}\smallskip
+    {\small\bfseries #3\par}
+    \if\relax\detokenize{#4}\relax\else\smallskip{\footnotesize\color{muted}#4\par}\fi
+  \end{tcolorbox}}
+
+\newtcolorbox{codebox}{enhanced,colback=ink,colframe=ink,arc=3pt,left=8pt,right=6pt,top=5pt,bottom=5pt,
+  fontupper=\ttfamily\footnotesize\color{white}}
+\newtcolorbox{lessonbox}[1]{enhanced,colback=paper,colframe=bkdark,boxrule=0pt,toprule=3pt,arc=3pt,
+  equal height group=lessons,title={#1},coltitle=bkdark,colbacktitle=paper,
+  fonttitle=\bfseries\small\raggedright,left=6pt,right=6pt,top=2pt,bottom=4pt,
+  fontupper=\small\raggedright}
+
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\renewcommand{\arraystretch}{1.25}
-\setlength{\tabcolsep}{5pt}
-\tikzset{step/.style={draw=accent,rounded corners=2pt,align=center,text width=2.6cm,minimum height=1.1cm,font=\small},flow/.style={-{Stealth},thick,accent}}
+\newcommand{\headrow}{\rowcolor{bkdark!10}}
+\renewcommand{\arraystretch}{1.3}
+\setlength{\tabcolsep}{7pt}
+\tikzset{
+  stage/.style={fill=bkdark!6,draw=bkdark!35,rounded corners=3pt,align=center,text width=2.6cm,
+    minimum height=1.15cm,font=\small},
+  flow/.style={-{Stealth[length=2.2mm]},thick,bklight}}
+\pgfplotsset{slidebar/.style={scale only axis,width=3.6cm,height=2.5cm,bar width=8pt,log origin=0,axis x line*=bottom,
+  axis y line*=left,y dir=reverse,ytick=data,tick label style={font=\scriptsize},
+  yticklabel style={font=\scriptsize\bfseries},
+  label style={font=\scriptsize},xmajorgrids,grid style={gray!25},
+  nodes near coords,nodes near coords align={horizontal},point meta=explicit symbolic,
+  nodes near coords style={font=\scriptsize\bfseries},
+  enlarge y limits=0.2,xbar}}
+\newcommand{\smalltable}{\small\setlength{\tabcolsep}{4.5pt}}
 \setbeameroption{hide notes}

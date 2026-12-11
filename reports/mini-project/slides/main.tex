@@ -316,20 +316,31 @@ khoảng 65\% / 71\%; tỷ lệ batch không phân rã trực tiếp p50.\end{no
 \end{frame}
 
 % 12 / 11:30–12:30
-\source{Final report, Mục 8.2; công cụ demo kết quả reference của nhóm}
-\begin{frame}{Demo kết quả đã lưu và hậu kiểm}
-\context{Replay reference 1M, không đo hiệu năng live}
-\begin{enumerate}\setlength{\itemsep}{5pt}
-\item Cùng original query ID và top-10 từng phương pháp.
-\item Kiểm tra checksum, alignment và tính lại recall.
-\item Recorded QPS là số của run reference đã lưu.
-\end{enumerate}
-\medskip
-{\small Chạy từ repo bằng Python trong môi trường đã cài:\par}
+\source{Final report, Mục 8.2; outputs/benchmark\_m3/reference (manifest, selection, metrics.csv, audit.json)}
+\begin{frame}{Kết quả đã lưu và hậu kiểm}
+\context{Run reference trong \code{outputs/benchmark_m3/reference}; không đo lại khi trình bày}
+\begin{columns}[T,onlytextwidth]
+\column{0.53\textwidth}
+{\small\textbf{Lưu gì để truy nguyên?}\par}
 \smallskip
-\begin{codebox}{\color{bklight!70}\$} python -m experiments.demo\_results --size 1000000\end{codebox}
-\takeaway{Nhóm giữ raw predictions và metadata để truy nguyên}
-\begin{notebox}Hậu kiểm đầy đủ khoảng cách với base/ground truth là bước riêng.\end{notebox}
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{ll}\toprule
+\headrow \textbf{File} & \textbf{Nội dung}\\\midrule
+\code{manifest.json} & cấu hình, seed, phiên bản\\
+\code{selection.json} & tham số khóa trước\\
+\code{metrics.csv} & recall, QPS, build, RSS\\
+\code{source_snapshot/} & mã nguồn lúc đo\\
+\code{audit.json} & kết quả hậu kiểm\\\bottomrule
+\end{tabular}}
+\column{0.43\textwidth}
+{\small\textbf{Hậu kiểm: passed}\par}
+\smallskip
+\begin{itemize}\setlength{\itemsep}{1pt}\footnotesize
+\item 22/22 cấu hình evaluation đạt, 256 query mỗi cấu hình.
+\item Checksum mã nguồn khớp; tuning và evaluation tách rời.
+\item Recall@10 tính lại, 1M, ngưỡng 0,95: Exact 1,00000; LSH 0,96016; HNSW 0,96328; IVF 0,99453.
+\end{itemize}
+\end{columns}
+\takeaway{Số liệu trên slide truy được về file kết quả đã hậu kiểm}
 \slidenotes{12}
 \end{frame}
 
